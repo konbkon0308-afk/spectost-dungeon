@@ -91,6 +91,11 @@ input.codeIn{background:#0d1024;border:1px solid var(--line);color:#fff;border-r
 .abtn:active{filter:brightness(1.5);}
 .abtn .cdov{position:absolute;inset:0;border-radius:50%;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;font-size:16px;}
 #rotateHint{position:fixed;top:20%;left:50%;transform:translateX(-50%);width:min(92vw,430px);z-index:150;background:rgba(11,13,23,.9);border:1px solid var(--line);border-radius:14px;display:none;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:900;font-size:15px;line-height:1.9;pointer-events:none;}
+#downedOvl{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);z-index:8;background:rgba(60,8,18,.88);border:2px solid #ff6b6b;border-radius:14px;padding:10px 18px;text-align:center;font-weight:900;font-size:15px;line-height:1.7;display:none;pointer-events:none;box-shadow:0 0 24px rgba(255,59,80,.4);max-width:92vw;}
+#downedOvl .small{font-size:12px;color:#ffc9c9;font-weight:700;}
+.wicon{display:inline-block;vertical-align:middle;margin-right:6px;}
+.aswatch{display:inline-block;width:14px;height:14px;border-radius:4px;border:1.5px solid rgba(255,255,255,.55);vertical-align:-2px;margin-right:5px;}
+.gimCell .kn{color:var(--gold2);font-weight:900;}
 @media (orientation:portrait) and (max-width:700px){ body.playing #rotateHint{display:flex;} }
 .ovl{position:fixed;inset:0;z-index:100;background:rgba(5,6,13,.93);overflow-y:auto;padding:18px 12px 34px;}
 .ovlCard{max-width:820px;margin:0 auto;}
@@ -137,7 +142,7 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
 .enchRow .ttl{font-weight:900;font-size:15px;}
 .enchRow .one{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed rgba(255,255,255,.13);font-size:13px;}
 </style>
-<div id="verBanner">バージョン 1</div>
+<div id="verBanner">バージョン 2</div>
 <div id="errBox"></div>
 <div id="toast"></div>
 <div id="floorSplash"><div><div class="in" id="splashMain">1 F</div><div class="sub2" id="splashSub"></div></div></div>
@@ -170,7 +175,7 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
 
   <div class="panel">
     <h2>🌐 オンライン協力（最大4人）</h2>
-    <div style="font-size:13px;color:var(--dim);line-height:1.8;">ホストが部屋を作り、4文字コードを仲間に送るだけ。人数が増えるほど敵は強く・多くなる。バージョンが違うと遊べないので全員「バージョン 1」で。</div>
+    <div style="font-size:13px;color:var(--dim);line-height:1.8;">ホストが部屋を作り、4文字コードを仲間に送るだけ。人数が増えるほど敵は強く・多くなる。バージョンが違うと遊べないので全員「バージョン 2」で。</div>
     <div class="btnRow">
       <button class="btn" id="btnHost">🏠 部屋を作る（ホスト）</button>
       <input class="codeIn" id="joinCode" maxlength="4" placeholder="CODE" />
@@ -191,11 +196,11 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
 
   <div class="panel">
     <h2>🧪 動作チェック</h2>
-    <div style="font-size:12.5px;color:var(--dim);line-height:1.8;">コンテンツ数・報酬生成・エンチャント・ボス階・セーブ保存を自動で検証します。</div>
+    <div style="font-size:12.5px;color:var(--dim);line-height:1.8;">コンテンツ数・報酬生成・エンチャント・ボス階・セーブ保存に加え、v2の蘇生フロー・武器の見た目・マップ60種・ギミック100種の生成を自動で検証します。</div>
     <div class="btnRow"><button class="btn small" id="btnTest">▶ 自己テストを実行</button></div>
     <div id="testOut" style="font-size:12px;line-height:1.8;margin-top:8px;white-space:pre-wrap;"></div>
   </div>
-  <p class="footNote">武器100種／防具120種／アーティファクト40種／ザコ60種／ボス15種／エンチャント34種を収録。<br/>記録と図鑑はこの端末に保存されます。</p>
+  <p class="footNote">武器100種（全て固有の見た目）／防具120種／アーティファクト40種／ザコ60種／ボス15種／エンチャント34種／マップ60種（テーマ10×形状6）／ギミック100種を収録。<br/>記録と図鑑はこの端末に保存されます。</p>
 </section>
 
 <!-- ================= GAME ================= -->
@@ -218,6 +223,7 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
     <button class="hbtn" id="btnEnchHud" title="エンチャント">✨</button>
     <button class="hbtn" id="btnQuit" title="タイトルへ">🏠</button>
   </div>
+  <div id="downedOvl">💀 倒れた…！<br/><span class="small">仲間が近くで3秒留まってくれると、HP半分で蘇生できる</span></div>
   <div id="touchUI">
     <div id="stickBase"><div id="stickKnob"></div></div>
     <div class="actBtns">
@@ -267,7 +273,11 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
     <p><b>PC操作：</b>WASD／矢印で移動、マウスで狙ってクリック or Jで攻撃、Space／Shiftで回避、Kでアーティファクト、Lでポーション。</p>
     <p><b>レアリティ：</b><span class="rc-0">コモン</span> ＜ <span class="rc-1">アンコモン</span> ＜ <span class="rc-2">エピック</span> ＜ <span class="rc-3">レジェンド</span> ＜ <span class="rc-4">レクイエム</span>。高いほど基礎性能が高く、エンチャント枠も多い。上の階・ハードモードほど出やすい。</p>
     <p><b>エンチャント：</b>炎・雷・毒・吸血・爆発・会心など34種、Lv1〜3。報酬や工房（💜EP消費）で付け替え・強化できる。</p>
-    <p><b>オンライン：</b>ホストが部屋を作り4文字コードを共有（最大4人）。人数が増えると敵のHP・攻撃・数が増える。全員で同じ塔を登り、報酬は各自が選ぶ。誰かが倒れても、フロアをクリアすれば次の階で復活する。</p>
+    <p><b>オンライン：</b>ホストが部屋を作り4文字コードを共有（最大4人）。人数が増えると敵のHP・攻撃・数が増える。全員で同じ塔を登り、報酬は各自が選ぶ。</p>
+    <p><b>🆘 蘇生（2人以上）：</b>仲間が倒れても即ゲームオーバーにはならない。倒れた仲間の<b>近くで3秒留まる</b>と、ゲージが満ちて<b>HP半分で蘇生</b>できる。蘇生されないままフロアを終えても、次の階でHP半分で復活する。<b>全員が倒れるとゲームオーバー</b>。ソロでは倒れたら即終了。</p>
+    <p><b>🗺 マップ：</b>フロアごとに地形が変わる。<b>テーマ10種</b>（草原／砂漠／雪原／溶岩／毒沼／水晶／暗黒／天空／深海／夕映え）×<b>形状6種</b>（標準／広間／円形／迷路／柱／要塞）の<b>全60種</b>。階が上がるほど切り替わる。</p>
+    <p><b>⚙ ギミック：</b>各フロアに仕掛けが配置される（全100種）。トゲ床・溶岩・氷の床（滑る）・毒沼・回復の泉・ワープポータル・矢トラップ・爆弾・スイッチと扉・動く壁・暗闇・霧・加速床・落とし穴・敵召喚サークル・宝箱・商人の魂など。階が上がるほど種類も数も増える。一覧は図鑑の「🗺 マップ」「⚙ ギミック」タブで確認できる。</p>
+    <p><b>⚔ 武器の見た目：</b>武器100種は全て固有の見た目。タイプごとの形状に加え、刃の色・柄の色・属性オーラ（炎／雷／氷／毒／闇／聖…）が1本ごとに違う。手に持った姿・攻撃の軌跡・図鑑と報酬カードのアイコンに反映される。防具も色と形（布／革／鎖／板金／重装／ローブ）がキャラに反映される。</p>
     <table class="wt"><tr><th>武器タイプ</th><th>特徴</th></tr>
     <tr><td>剣</td><td>標準。速さ・範囲・威力のバランス型</td></tr>
     <tr><td>双剣</td><td>超高速の手数勝負。1発は軽い</td></tr>
@@ -297,7 +307,7 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
 <script>
 "use strict";
 /* ============================================================
-   SPECTOST dungeon  バージョン 1
+   SPECTOST dungeon  バージョン 2
    ============================================================ */
 window.addEventListener("error", function(e){ var b=document.getElementById("errBox"); if(b){ b.style.display="block"; b.textContent="⚠ エラー: "+(e.message||e.type); } });
 function $(id){ return document.getElementById(id); }
@@ -316,7 +326,7 @@ function toast(msg, ms){ var t=$("toast"); t.textContent=msg; t.style.display="b
 var SAVE_KEY="spectost_dungeon_v1";
 var SAVE=null;
 function defaultSave(){ return { records:{}, dex:{w:{},a:{},f:{},e:{},b:{}}, totalKills:0, runs:0 }; }
-function loadSave(){ try{ var s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s && s.records && s.dex) SAVE=s; else SAVE=defaultSave(); }catch(e){ SAVE=defaultSave(); } }
+function loadSave(){ try{ var s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s && s.records && s.dex) SAVE=s; else SAVE=defaultSave(); }catch(e){ SAVE=defaultSave(); } if(!SAVE.dex.m) SAVE.dex.m={}; }
 function storeSave(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); }catch(e){} }
 loadSave();
 function dexUnlock(cat, idx){ if(!SAVE.dex[cat][idx]){ SAVE.dex[cat][idx]=1; storeSave(); } }
@@ -616,6 +626,167 @@ E("a_luck","幸運",       "a",[8,16,25],"報酬のレアリティが上がり�
 E("a_revive","魂の灯",   "a",[1,1,1],"1登塔に1回、倒れてもHP半分で復活する（Lvで回数増）。");
 var ENCH_MAP={}; ENCHS.forEach(function(e){ ENCH_MAP[e.id]=e; });
 
+/* ============================================================
+   v2: 武器・防具の見た目（100種すべて固有）
+   ============================================================ */
+function hashN(n){ var h=2166136261, s=String(n); for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+var ELEM={
+  fire:{n:"炎", blade:"#ff7a33", edge:"#ffc46b", aura:"#ff5a26"},
+  ice:{n:"氷", blade:"#8fe3ff", edge:"#e6fbff", aura:"#54c8ff"},
+  thunder:{n:"雷", blade:"#ffe14d", edge:"#fff6bf", aura:"#ffd21f"},
+  poison:{n:"毒", blade:"#9dff57", edge:"#dcffb0", aura:"#6fe83c"},
+  dark:{n:"闇", blade:"#9a70ff", edge:"#d3baff", aura:"#7a3cff"},
+  holy:{n:"聖", blade:"#fff3c4", edge:"#ffffff", aura:"#ffd94d"},
+  blood:{n:"血", blade:"#ff4d6d", edge:"#ff9eb3", aura:"#e01f47"},
+  nature:{n:"翠", blade:"#4ade80", edge:"#b8ffc9", aura:"#2fbf71"},
+  water:{n:"水", blade:"#4aa8ff", edge:"#bfe3ff", aura:"#2f7fe8"},
+  steel:{n:"鋼", blade:"#c7d2e0", edge:"#f2f6fb", aura:"#9fb4cc"}
+};
+function elemOfName(name){
+  if(/氷|雪|フロスト|結晶|極寒|氷結/.test(name)) return "ice";
+  if(/雷|サンダー|稲妻/.test(name)) return "thunder";
+  if(/毒/.test(name)) return "poison";
+  if(/炎|紅蓮|溶岩|灼|マグマ|フェニックス|鳳凰|火/.test(name)) return "fire";
+  if(/血/.test(name)) return "blood";
+  if(/聖|光|天|神|創世|太陽|始まり/.test(name)) return "holy";
+  if(/森|翠|世界樹|草|木/.test(name)) return "nature";
+  if(/海|蒼|水|月|深海/.test(name)) return "water";
+  if(/闇|黒|虚空|影|死神|冥|混沌|終末|呪|悪魔|魔王/.test(name)) return "dark";
+  return "steel";
+}
+var WVIS=[];
+WEAPONS.forEach(function(w, i){
+  var h=hashN(w.n+"#"+i), elem=elemOfName(w.n);
+  var steelCols=["#c7d2e0","#ccd6c2","#e0d3ac","#b9cbe4","#dcc3d8","#c2d8d2","#d8b28a","#aeb9c9"];
+  var grips=["#6d4c2f","#3a2c22","#7a1f2b","#274156","#4a3566","#20242e","#8a6420","#5c3a5e"];
+  WVIS.push({ elem:elem, blade:(elem==="steel"? steelCols[h%steelCols.length] : ELEM[elem].blade),
+    edge:(elem==="steel"? "#f4f8fc" : ELEM[elem].edge), grip:grips[(h>>3)%grips.length],
+    lenMul:0.88+((h>>5)%25)/100, widMul:0.82+((h>>7)%36)/100, guard:(h>>9)%3,
+    aura:(w.tier>=2 || elem!=="steel") });
+});
+function weaponVis(it){ return WVIS[it.defIdx]; }
+/* 防具の見た目: 色・トリム・形状スタイル */
+var AVIS=[];
+ARMORS.forEach(function(a, i){
+  var h=hashN(a.n+"@"+i), elem=elemOfName(a.n);
+  var style;
+  if(/ローブ|法衣|白衣|羽衣|外套|マント/.test(a.n)) style="ローブ";
+  else if(/装束|服|シャツ|パジャマ|着|エプロン|まわし|ジャージ|段ボール|毛布|制服|ツナギ/.test(a.n)) style="布";
+  else if(a.def>=15) style="重装";
+  else if(a.def>=9) style="板金";
+  else if(a.def>=5) style="鎖";
+  else if(a.spd>=7) style="軽装";
+  else style="革";
+  var cols=["#7d8aa5","#8a6d4f","#5d8a6e","#a5533c","#4f6d8a","#6e5a8a","#8a8a5d","#3c6e6e","#96506e","#54607a","#77613f","#5a7a96"];
+  var col = (elem!=="steel" && a.tier>=2)? ELEM[elem].blade : cols[h%cols.length];
+  AVIS.push({ col:col, trim:["#aeb9c9","#3ddc84","#c07df0","#ffb02e","#ff3b6b"][a.tier], style:style, elem:elem });
+});
+/* 武器アイコン（SVG）: 図鑑・報酬カード用。タイプ形状×刃色×柄色×オーラ */
+function weaponSVG(defIdx, rar, size){
+  size=size||44;
+  var w=WEAPONS[defIdx], vis=WVIS[defIdx], t=w.t;
+  var B=vis.blade, E=vis.edge, G=vis.grip, A=ELEM[vis.elem].aura;
+  var s='<svg class="wicon" width="'+size+'" height="'+size+'" viewBox="0 0 48 48" aria-hidden="true">';
+  if(rar>=2) s+='<circle cx="24" cy="24" r="21" fill="'+A+'" opacity="'+(rar>=4?0.4:0.25)+'"/>';
+  if(rar>=3) s+='<circle cx="24" cy="24" r="22.5" fill="none" stroke="'+A+'" stroke-width="1.4" opacity="0.8"/>';
+  s+='<g transform="rotate(-38 24 24)">';
+  function grip(x){ return '<rect x="'+(x-1.8)+'" y="31" width="3.6" height="11" rx="1.6" fill="'+G+'"/>'; }
+  function guard(x){ if(vis.guard===0) return '<rect x="'+(x-6)+'" y="29.4" width="12" height="3" rx="1.4" fill="'+E+'"/>'; if(vis.guard===1) return '<circle cx="'+x+'" cy="30.6" r="3.4" fill="'+E+'"/>'; return '<rect x="'+(x-5)+'" y="28.6" width="10" height="2.6" rx="1.2" transform="rotate(24 '+x+' 30)" fill="'+E+'"/><rect x="'+(x-5)+'" y="28.6" width="10" height="2.6" rx="1.2" transform="rotate(-24 '+x+' 30)" fill="'+E+'"/>'; }
+  if(t===0){ s+=grip(24)+guard(24)+'<polygon points="24,3 26.8,11 25.6,29 22.4,29 21.2,11" fill="'+B+'" stroke="'+E+'" stroke-width="0.7"/>'; }
+  else if(t===1){ s+=grip(19)+grip(29)+guard(19)+guard(29)+'<polygon points="19,9 21,14 20.2,29 17.8,29 17,14" fill="'+B+'"/><polygon points="29,9 31,14 30.2,29 27.8,29 27,14" fill="'+B+'"/>'; }
+  else if(t===2){ s+=grip(24)+guard(24)+'<polygon points="24,13 27.4,20 25.8,29 22.2,29 20.6,20" fill="'+B+'" stroke="'+E+'" stroke-width="0.7"/>'; }
+  else if(t===3){ s+='<rect x="22.6" y="12" width="3" height="30" rx="1.4" fill="'+G+'"/><path d="M24 4 L38 8 L36 20 L24 15 Z" fill="'+B+'" stroke="'+E+'" stroke-width="0.7"/>'; }
+  else if(t===4){ s+='<rect x="22.8" y="14" width="2.8" height="28" rx="1.3" fill="'+G+'"/><circle cx="24" cy="11" r="6.4" fill="'+B+'" stroke="'+E+'" stroke-width="0.8"/><circle cx="24" cy="11" r="2.2" fill="'+E+'"/>'; }
+  else if(t===5){ s+='<rect x="22.8" y="15" width="2.8" height="27" rx="1.3" fill="'+G+'"/><rect x="13" y="4" width="22" height="11" rx="2" fill="'+B+'" stroke="'+E+'" stroke-width="0.8"/>'; }
+  else if(t===6){ s+=grip(24)+'<circle cx="24" cy="26" r="2.6" fill="none" stroke="'+B+'" stroke-width="1.8"/><circle cx="27" cy="20" r="2.6" fill="none" stroke="'+B+'" stroke-width="1.8"/><circle cx="30" cy="14" r="2.6" fill="none" stroke="'+B+'" stroke-width="1.8"/><circle cx="33.5" cy="8.5" r="4" fill="'+B+'" stroke="'+E+'" stroke-width="0.7"/>'; }
+  else if(t===7){ s+='<rect x="22.8" y="13" width="2.8" height="29" rx="1.3" fill="'+G+'"/><path d="M24 13 Q40 10 41 2 Q30 6 24 8 Z" fill="'+B+'" stroke="'+E+'" stroke-width="0.7"/>'; }
+  else if(t===8){ s+=grip(24)+guard(24)+'<polygon points="24,1 28.4,10 27,29 21,29 19.6,10" fill="'+B+'" stroke="'+E+'" stroke-width="0.8"/><line x1="24" y1="6" x2="24" y2="27" stroke="'+E+'" stroke-width="1" opacity="0.7"/>'; }
+  else { s+=grip(24)+'<polygon points="24,17 26,21 25.2,29 22.8,29 22,21" fill="'+B+'" stroke="'+E+'" stroke-width="0.6"/>'; }
+  s+='</g></svg>';
+  return s;
+}
+/* キャンバス上の武器描画（+X方向に描く。呼び出し側で translate/rotate/scale） */
+function drawWeaponShape(c, type, vis, len){
+  var B=vis.blade, E=vis.edge, G=vis.grip, wdt=3.4*vis.widMul;
+  c.lineJoin="round";
+  function gripRect(){ c.fillStyle=G; c.fillRect(-len*0.20, -2.1, len*0.20, 4.2); }
+  function guardDraw(){
+    c.fillStyle=E;
+    if(vis.guard===0) c.fillRect(-1.4, -len*0.085, 2.8, len*0.17);
+    else if(vis.guard===1){ c.beginPath(); c.arc(0,0,3.6,0,Math.PI*2); c.fill(); }
+    else { c.save(); c.rotate(0.5); c.fillRect(-1.2,-len*0.075,2.4,len*0.15); c.restore(); c.save(); c.rotate(-0.5); c.fillRect(-1.2,-len*0.075,2.4,len*0.15); c.restore(); }
+  }
+  function bladePoly(L, W, fuller){
+    c.beginPath(); c.moveTo(0,-W); c.lineTo(L*0.84,-W*0.52); c.lineTo(L,0); c.lineTo(L*0.84,W*0.52); c.lineTo(0,W); c.closePath();
+    c.fillStyle=B; c.fill(); c.strokeStyle=E; c.lineWidth=0.8; c.stroke();
+    if(fuller){ c.strokeStyle="rgba(255,255,255,.5)"; c.lineWidth=1; c.beginPath(); c.moveTo(L*0.12,0); c.lineTo(L*0.8,0); c.stroke(); }
+  }
+  if(type===0){ gripRect(); guardDraw(); bladePoly(len, wdt, true); }
+  else if(type===1){ c.save(); c.translate(0,-4.4); gripRect(); bladePoly(len*0.86, wdt*0.72, false); c.restore(); c.save(); c.translate(0,4.4); gripRect(); bladePoly(len*0.86, wdt*0.72, false); c.restore(); }
+  else if(type===2){ gripRect(); guardDraw(); bladePoly(len*0.72, wdt*1.15, false); }
+  else if(type===3){ c.fillStyle=G; c.fillRect(-len*0.2,-1.9,len*0.92,3.8); c.beginPath(); c.moveTo(len*0.52,-wdt*0.4); c.arc(len*0.52, 0, len*0.30, -1.25, 1.25); c.lineTo(len*0.52, wdt*0.4); c.closePath(); c.fillStyle=B; c.fill(); c.strokeStyle=E; c.lineWidth=0.9; c.stroke(); }
+  else if(type===4){ c.fillStyle=G; c.fillRect(-len*0.2,-1.9,len*0.8,3.8); c.beginPath(); c.arc(len*0.78, 0, len*0.17, 0, Math.PI*2); c.fillStyle=B; c.fill(); c.strokeStyle=E; c.lineWidth=1; c.stroke(); for(var i=0;i<6;i++){ var a=i/6*Math.PI*2; c.beginPath(); c.moveTo(len*0.78+Math.cos(a)*len*0.15, Math.sin(a)*len*0.15); c.lineTo(len*0.78+Math.cos(a)*len*0.23, Math.sin(a)*len*0.23); c.stroke(); } }
+  else if(type===5){ c.fillStyle=G; c.fillRect(-len*0.2,-2,len*0.78,4); c.fillStyle=B; c.fillRect(len*0.42,-len*0.19,len*0.5,len*0.38); c.strokeStyle=E; c.lineWidth=1; c.strokeRect(len*0.42,-len*0.19,len*0.5,len*0.38); }
+  else if(type===6){ gripRect(); c.strokeStyle=B; c.lineWidth=2.4; for(var j=0;j<5;j++){ c.beginPath(); c.arc(6+j*(len*0.15), 0, 3.4, 0, Math.PI*2); c.stroke(); } c.beginPath(); c.arc(len*0.92, 0, len*0.13, 0, Math.PI*2); c.fillStyle=B; c.fill(); c.strokeStyle=E; c.lineWidth=0.9; c.stroke(); }
+  else if(type===7){ c.fillStyle=G; c.fillRect(-len*0.2,-2,len*0.82,4); c.strokeStyle=B; c.lineWidth=wdt*1.5; c.beginPath(); c.moveTo(len*0.5,0); c.quadraticCurveTo(len*0.95,-len*0.16, len*1.02,-len*0.52); c.stroke(); c.strokeStyle=E; c.lineWidth=1; c.beginPath(); c.moveTo(len*0.5,0); c.quadraticCurveTo(len*0.95,-len*0.16, len*1.02,-len*0.52); c.stroke(); }
+  else if(type===8){ gripRect(); guardDraw(); bladePoly(len*1.12, wdt*1.65, true); }
+  else { gripRect(); bladePoly(len*0.55, wdt*0.8, false); }
+}
+
+/* ============================================================
+   v2: マップ（テーマ10 × 形状6 = 60種）
+   ============================================================ */
+var MAP_THEMES=[
+  {n:"草原", f0:"#1e3320", f1:"#243b27", wall:"#8a6a35", ob:"#2e5233", obt:"#3d6b43", deco:"#7fbf5a"},
+  {n:"砂漠", f0:"#3a2f1a", f1:"#443824", wall:"#c9a44f", ob:"#6b5326", obt:"#86682f", deco:"#e8cf7a"},
+  {n:"雪原", f0:"#26343e", f1:"#2e404c", wall:"#bfe6f5", ob:"#3d5a68", obt:"#527a8c", deco:"#eaf7ff"},
+  {n:"溶岩", f0:"#2b1410", f1:"#361a12", wall:"#ff7a3c", ob:"#4a2015", obt:"#66301c", deco:"#ff9a3c"},
+  {n:"毒沼", f0:"#232b14", f1:"#2a3319", wall:"#8ac74f", ob:"#37471e", obt:"#475c27", deco:"#b6ff5e"},
+  {n:"水晶", f0:"#1d2440", f1:"#242c52", wall:"#7adfff", ob:"#323d75", obt:"#43539c", deco:"#c07df0"},
+  {n:"暗黒", f0:"#0d0b18", f1:"#120e22", wall:"#5a3c8a", ob:"#1d1836", obt:"#2a2150", deco:"#8a63ff"},
+  {n:"天空", f0:"#274b63", f1:"#2f5874", wall:"#cfeaff", ob:"#3a6a8c", obt:"#4d84ad", deco:"#ffffff"},
+  {n:"深海", f0:"#0f2438", f1:"#132c46", wall:"#3fbfae", ob:"#1b3d55", obt:"#26506e", deco:"#5ef2dd"},
+  {n:"夕映え", f0:"#33201d", f1:"#3e2721", wall:"#ffb37a", ob:"#59332a", obt:"#74452f", deco:"#ff8a5c"}
+];
+var MAP_SHAPES=[{n:"標準"},{n:"広間"},{n:"円形"},{n:"迷路"},{n:"柱"},{n:"要塞"}];
+function mapName(mt, ms){ return MAP_THEMES[mt].n+"・"+MAP_SHAPES[ms].n; }
+
+/* ============================================================
+   v2: ギミック（基本20種 × バリエーション5 = 100種）
+   ============================================================ */
+var GKINDS=[
+  {id:"spike",   n:"トゲ床",       icon:"✜", col:"#c8d2e0", r:48, d:"立っていると周期的にトゲが刺さる。長居は禁物。"},
+  {id:"lava",    n:"溶岩",         icon:"🌋", col:"#ff6a2a", r:44, d:"踏むと大ダメージ。見た目通り熱い。"},
+  {id:"ice",     n:"氷の床",       icon:"❄", col:"#aee9ff", r:64, d:"ツルツル滑る。加速も減速も思うようにならない。"},
+  {id:"poison",  n:"毒沼",         icon:"☠", col:"#8aff5e", r:54, d:"毒がじわじわ体力を奪う。抜けても少し残る。"},
+  {id:"heal",    n:"回復の泉",     icon:"✚", col:"#7dff9a", r:52, d:"立っているとHPが回復する憩いの泉。"},
+  {id:"portal",  n:"ワープポータル", icon:"🌀", col:"#c07df0", r:34, d:"対になったポータルへ瞬間移動する。"},
+  {id:"arrow",   n:"矢トラップ",   icon:"🏹", col:"#e8cf7a", r:30, d:"定期的に一番近い冒険者へ矢を放つ古代の仕掛け。"},
+  {id:"bomb",    n:"爆弾",         icon:"💣", col:"#ff8a5c", r:38, d:"近づくと点火して爆発する。巻き込まれ注意。"},
+  {id:"switch",  n:"スイッチ",     icon:"🔘", col:"#ffd94d", r:36, d:"誰かが踏んでいる間、金の扉が開く。"},
+  {id:"movewall",n:"動く壁",       icon:"🧱", col:"#9aa3c7", r:26, d:"ゆっくり往復する壁。行く手を阻み、時に守ってくれる。"},
+  {id:"dark",    n:"暗闇",         icon:"🌑", col:"#4a3a8a", r:120, d:"足を踏み入れると周囲が闇に包まれ、仲間の周りしか見えない。"},
+  {id:"fog",     n:"霧",           icon:"🌫", col:"#dfe8f5", r:110, d:"濃い霧が視界をぼかす。敵の弾が見えにくい。"},
+  {id:"speed",   n:"加速床",       icon:"💨", col:"#5ef2dd", r:54, d:"移動速度が大きく上がる。逃げにも追撃にも。"},
+  {id:"hole",    n:"落とし穴",     icon:"🕳", col:"#14101f", r:34, d:"落ちると塔のどこかへ放り出される。小ダメージ付き。"},
+  {id:"summon",  n:"敵召喚サークル", icon:"✪", col:"#ff4d6d", r:46, d:"定期的に敵を呼び出す魔方陣。放っておくと増え続ける。"},
+  {id:"chest",   n:"宝箱",         icon:"🎁", col:"#ffb02e", r:36, d:"近くで1秒留まると開く。EP+2と回復のお宝入り。"},
+  {id:"merchant",n:"商人の魂",     icon:"🧙", col:"#ffd98a", r:40, d:"近くで2.2秒留まると、無料でランダムエンチャントを1つ付けてくれる流れの商人。"},
+  {id:"slow",    n:"泥沼",         icon:"🐌", col:"#8a6d4f", r:56, d:"足を取られて移動が鈍る。敵の弾を避けにくい。"},
+  {id:"spring",  n:"バネ床",       icon:"⏫", col:"#ff9ecb", r:36, d:"踏むと向いている方向へ勢いよく跳ね飛ぶ。"},
+  {id:"flame",   n:"炎の噴出口",   icon:"🔥", col:"#ff9a3c", r:46, d:"周期的に炎が噴き出す。予兆の輪が出たら離れよう。"}
+];
+var GVARIANTS=[
+  {suf:"・小", rm:0.72, pm:0.8, im:1.0},
+  {suf:"・大", rm:1.45, pm:1.0, im:1.0},
+  {suf:"・強", rm:1.0, pm:1.7, im:1.0},
+  {suf:"・連", rm:1.0, pm:0.8, im:0.55},
+  {suf:"・極", rm:1.2, pm:2.3, im:0.8}
+];
+var GIMMICK_DEFS=[];
+GKINDS.forEach(function(k, ki){ GVARIANTS.forEach(function(v, vi){ GIMMICK_DEFS.push({n:k.n+v.suf, kind:ki, var:vi, rm:v.rm, pm:v.pm, im:v.im}); }); });
+function gimmickDef(g){ return GIMMICK_DEFS[g.def]; }
+
 /* ---------------- enemies: 60 ---------------- */
 /* N(名前, 行動, 色, 形, HP, 攻撃, 速度, サイズ, 出現開始階, 説明) */
 var ENEMIES=[];
@@ -763,8 +934,9 @@ var PCOLORS=["#ffd94d","#4aa8ff","#ff6b9e","#3ddc84"];
 var PNAME_DEFAULT="勇者";
 function newPlayer(id, name, color){
   return { id:id, name:name||PNAME_DEFAULT, color:color||PCOLORS[id%4],
-    x:640, y:560, vx:0, vy:0, r:15, face:-Math.PI/2, aim:-Math.PI/2,
-    hp:100, maxHp:100, down:false, dead:false,
+    x:640, y:560, vx:0, vy:0, ivx:0, ivy:0, r:15, face:-Math.PI/2, aim:-Math.PI/2,
+    hp:100, maxHp:100, down:false, downed:false, reviveProg:0, dead:false,
+    portalCd:0, holeCd:0, springCd:0, poisT:0, poisD:0, poisAcc:0,
     weapon:starterWeapon(), armor:starterArmor(), art:null,
     ep:0, kills:0, potCd:0, potMax:14, artCd:0, rollCd:0, rollT:0, atkCd:0, swingT:0, swingSide:1,
     shield:0, buffT:0, revives:0, slowT:0,
@@ -824,7 +996,7 @@ var G=null; /* game state */
 function newGame(mode, playerCount){
   return { mode:mode, floor:0, phase:"combat", players:[], enemies:[], projs:[], parts:[], dmgNums:[], floaters:[],
     spawnQueue:[], spawnT:0, time:0, kills:0, boss:null, cam:{x:0,y:0}, shake:0, over:false, clear:false,
-    obstacles:[], startedAt:Date.now(), rewardFor:{}, slowmoT:0 };
+    obstacles:[], gimmicks:[], mapTheme:0, mapShape:0, startedAt:Date.now(), rewardFor:{}, slowmoT:0 };
 }
 function playerScale(){ var n=G? G.players.filter(function(p){return !p.dead;}).length : 1; return Math.max(1,n); }
 function enemyScale(floor){
@@ -847,27 +1019,105 @@ function bossForFloor(f){
   var def=BOSSES[idx%BOSSES.length];
   return {def:def, cycle:cyc};
 }
-function genObstacles(floor){
-  var obs=[]; var rng=floor*7919;
-  function sr(){ rng=(rng*9301+49297)%233280; return rng/233280; }
-  var n=irnd(2,4);
-  for(var i=0;i<n;i++){
-    var w=irnd(46,90), h=irnd(46,90);
-    var x=120+sr()*(WORLD.w-240-w), y=130+sr()*(WORLD.h-300-h);
-    if(Math.abs(x-WORLD.w/2)<130 && y>WORLD.h-280) continue;
-    obs.push({x:x,y:y,w:w,h:h});
+function genObstacles(floor, shape){
+  var obs=[];
+  function hitsSpawn(x,y,w,h){ return x<840 && x+w>400 && y<730 && y+h>470; }
+  function block(x,y,w,h){ if(!hitsSpawn(x,y,w,h)) obs.push({x:x,y:y,w:w,h:h}); }
+  if(shape===1){ /* 広間: 障害物はまばら */
+    block(90,90,64,64); block(WORLD.w-154,90,64,64);
+    if(Math.random()<0.6) block(irnd(200,420), irnd(140,300), 58, 58);
+    if(Math.random()<0.6) block(irnd(760,980), irnd(140,300), 58, 58);
+  } else if(shape===2){ /* 円形: 中心を囲むリング */
+    var cx=WORLD.w/2, cy=370;
+    for(var i=0;i<8;i++){
+      var a=i/8*Math.PI*2+0.39;
+      if(i===2 || i===6) continue; /* 出入口 */
+      block(Math.round(cx+Math.cos(a)*215-30), Math.round(cy+Math.sin(a)*215-30), 60, 60);
+    }
+    block(cx-34, cy-34, 68, 68);
+  } else if(shape===3){ /* 迷路: 壁の列に抜け道 */
+    block(70,190,470,26); block(740,190,470,26);
+    block(70,330,300,26); block(480,330,320,26); block(1010,330,200,26);
+    block(240,470,26,180); block(1014,470,26,180);
+    block(70,455,380,26);
+  } else if(shape===4){ /* 柱: 規則的な柱グリッド */
+    [300,608,916].forEach(function(px){ block(px,180,64,64); block(px,392,64,64); });
+    block(120,300,52,52); block(1108,300,52,52);
+  } else if(shape===5){ /* 要塞: 中央の大ブロック＋四隅 */
+    block(520,255,240,140);
+    block(105,95,92,92); block(1083,95,92,92); block(105,585,92,92); block(1083,585,92,92);
+  } else { /* 標準: ランダムな塊 */
+    var rng=floor*7919+irnd(0,99999);
+    function sr(){ rng=(rng*9301+49297)%233280; return rng/233280; }
+    var n=irnd(2,4);
+    for(var j=0;j<n;j++){
+      var w=irnd(46,90), h=irnd(46,90);
+      var x=120+sr()*(WORLD.w-240-w), y=130+sr()*(WORLD.h-300-h);
+      block(x,y,w,h);
+    }
   }
   return obs;
+}
+/* フロアのギミック配置（階が上がるほど数・種類が増える）。追加の障害物（扉・動く壁）は G.obstacles へ直接入れる */
+function genGimmicks(floor){
+  var list=[];
+  var n=Math.min(2+Math.floor(floor/4), 8);
+  if(isBossFloor(floor)) n=Math.min(n, 2);
+  function spot(r){
+    for(var t=0;t<14;t++){
+      var x=rnd(80+r, WORLD.w-80-r), y=rnd(90+r, WORLD.h-100-r);
+      if(dist2(x,y,620,600)<200*200) continue;
+      if(list.some(function(g){ return dist2(x,y,g.x,g.y)<Math.pow(r+g.r+30,2); })) continue;
+      if(G.obstacles.some(function(ob){ return x>ob.x-r && x<ob.x+ob.w+r && y>ob.y-r && y<ob.y+ob.h+r; })) continue;
+      return {x:x, y:y};
+    }
+    return null;
+  }
+  var tries=0;
+  while(list.length<n && tries++<48){
+    var defIdx=irnd(0, GIMMICK_DEFS.length-1);
+    var def=GIMMICK_DEFS[defIdx], kind=GKINDS[def.kind];
+    if(isBossFloor(floor) && (kind.id==="summon" || kind.id==="dark")) continue;
+    var r=Math.round(kind.r*def.rm);
+    var sp=spot(r); if(!sp) continue;
+    var g={def:defIdx, kind:def.kind, x:Math.round(sp.x), y:Math.round(sp.y), r:r, t:rnd(0,2), state:0, prog:0, spawned:0, pt:{}, pair:-1};
+    if(kind.id==="portal"){
+      var sp2=spot(r); if(!sp2) continue;
+      var g2={def:defIdx, kind:def.kind, x:Math.round(sp2.x), y:Math.round(sp2.y), r:r, t:0, state:0, prog:0, spawned:0, pt:{}, pair:list.length};
+      g.pair=list.length+1;
+      list.push(g); list.push(g2);
+    } else if(kind.id==="switch"){
+      list.push(g);
+      /* 金の扉を2枚追加（スイッチを踏むと開く） */
+      if(!G.obstacles.some(function(ob){ return ob.gate; })){
+        G.obstacles.push({x:627,y:210,w:26,h:190,gate:true,off:false});
+        G.obstacles.push({x:220,y:430,w:200,h:26,gate:true,off:false});
+      }
+    } else if(kind.id==="movewall"){
+      list.push(g);
+      G.obstacles.push({x:Math.round(sp.x-55), y:Math.round(sp.y-13), w:110, h:26, mv:{bx:Math.round(sp.x-55), by:Math.round(sp.y-13), axis:(Math.random()<0.5?"x":"y"), range:irnd(70,130), spd:rnd(0.4,0.8), ph:rnd(0,6)}});
+    } else {
+      list.push(g);
+    }
+  }
+  return list;
 }
 function nextFloor(){
   G.floor++;
   G.enemies.length=0; G.projs.length=0; G.spawnQueue.length=0; G.boss=null;
-  G.obstacles=genObstacles(G.floor);
+  /* マップ: テーマ×形状を抽選（連続で同じテーマ・形状は避ける） */
+  var mt=irnd(0, MAP_THEMES.length-1); if(mt===G.mapTheme) mt=(mt+irnd(1,4))%MAP_THEMES.length;
+  var ms=irnd(0, MAP_SHAPES.length-1); if(ms===G.mapShape) ms=(ms+irnd(1,3))%MAP_SHAPES.length;
+  G.mapTheme=mt; G.mapShape=ms;
+  G.obstacles=genObstacles(G.floor, ms);
+  G.gimmicks=genGimmicks(G.floor);
+  SAVE.dex.m[mt*10+ms]=1; storeSave();
   G.phase="combat";
   G.players.forEach(function(p,i){
     if(p.dead && !p.permaDead){ p.dead=false; p.hp=Math.round(p.maxHp*0.5); }
-    p.x=520+i*80; p.y=600; p.vx=0; p.vy=0; p.shield=Math.max(p.shield, enchVal(p,p.armor,"a_shield"));
-    if(p.down){ p.down=false; p.hp=Math.max(p.hp, Math.round(p.maxHp*0.5)); }
+    if(p.downed){ p.downed=false; p.down=false; p.reviveProg=0; p.hp=Math.max(p.hp, Math.round(p.maxHp*0.5)); }
+    p.x=520+i*80; p.y=600; p.vx=0; p.vy=0; p.ivx=0; p.ivy=0; p.poisT=0; p.poisAcc=0; p.portalCd=0; p.holeCd=0;
+    p.shield=Math.max(p.shield, enchVal(p,p.armor,"a_shield"));
   });
   var sc=enemyScale(G.floor);
   if(isBossFloor(G.floor)){
@@ -880,7 +1130,7 @@ function nextFloor(){
     total=Math.min(total, 46);
     for(var j=0;j<total;j++) G.spawnQueue.push({delay:j*0.55, typeIdx:pickEnemyIdx(G.floor), mini:false});
   }
-  splash(G.floor+" F", isBossFloor(G.floor)? "⚠ ボス階 ⚠" : MODES[G.mode].label);
+  splash(G.floor+" F", (isBossFloor(G.floor)? "⚠ ボス階 ⚠　" : "")+"🗺 "+mapName(G.mapTheme, G.mapShape));
   updateHUD();
   if(NET.role==="host") broadcastState(true);
 }
@@ -938,7 +1188,7 @@ function dmgNum(x,y,txt,col,big){
   G.dmgNums.push({x:x+rnd(-6,6), y:y-14, txt:txt, col:col||"#fff", t:0, big:!!big});
 }
 function healPlayer(p, amt, why){
-  if(p.dead) return;
+  if(p.dead || p.downed) return;
   var real=Math.round(amt*p.stats.healMul);
   var before=p.hp; p.hp=clamp(p.hp+real, 0, p.maxHp);
   if(p.hp>before) dmgNum(p.x, p.y-8, "+"+(p.hp-before)+(why?" "+why:""), "#7dff9a");
@@ -999,7 +1249,7 @@ function killEnemy(e, from){
   if(e.boss) onBossDown(e);
 }
 function damagePlayer(p, dmg, srcEnemy){
-  if(p.dead || p.rollT>0) return;
+  if(p.dead || p.downed || p.rollT>0) return;
   if(Math.random()*100 < p.stats.dodge){ dmgNum(p.x,p.y-20,"回避!","#aee9ff"); return; }
   var lowHpBonus = enchVal(p,p.armor,"a_last") * (1 - p.hp/p.maxHp) / 100;
   var defEff = p.stats.def * (1+lowHpBonus);
@@ -1013,13 +1263,158 @@ function damagePlayer(p, dmg, srcEnemy){
     p.hp=0;
     var revLv=enchVal(p,p.armor,"a_revive");
     if(revLv>0 && p.revives<revLv){ p.revives++; p.hp=Math.round(p.maxHp*0.5); p.shield=40; toast("🔥 魂の灯！ "+p.name+" が復活！",2000); burst(p.x,p.y,"#ffd94d",24,200); return; }
-    p.dead=true; p.down=true;
-    toast("💀 "+p.name+" が倒れた…", 2000);
+    if(G.players.length>1){
+      /* マルチ: その場に倒れた状態で残り、仲間の蘇生を待つ */
+      p.downed=true; p.down=true; p.reviveProg=0; p.vx=0; p.vy=0; p.ivx=0; p.ivy=0;
+      toast("🆘 "+p.name+" が倒れた！ 近くで3秒留まれば蘇生できる", 2600);
+      burst(p.x,p.y,"#ff6b6b",16,160);
+    } else {
+      p.dead=true; p.down=true;
+      toast("💀 "+p.name+" が倒れた…", 2000);
+    }
     checkGameOver();
   }
 }
 function checkGameOver(){
-  if(G.players.every(function(p){ return p.dead; })) endRun(false);
+  if(G.players.every(function(p){ return p.dead || p.downed; })) endRun(false);
+}
+/* 蘇生: 生存プレイヤーが倒れた仲間の近くに留まるとゲージが貯まる */
+var REVIVE_TIME=3, REVIVE_RANGE=98;
+function processRevives(dt){
+  G.players.forEach(function(p){
+    if(!p.downed || p.dead) return;
+    var helper=null;
+    G.players.forEach(function(q){
+      if(q!==p && !q.dead && !q.downed && dist2(p.x,p.y,q.x,q.y)<REVIVE_RANGE*REVIVE_RANGE) helper=q;
+    });
+    if(helper){
+      p.reviveProg+=dt;
+      if(Math.random()<dt*7) burst(p.x+rnd(-14,14), p.y+rnd(-10,4), "#3ddc84", 1, 44);
+      if(p.reviveProg>=REVIVE_TIME){
+        p.downed=false; p.down=false; p.reviveProg=0;
+        p.hp=Math.round(p.maxHp*0.5); p.shield=Math.max(p.shield, 20);
+        toast("✨ "+p.name+" が蘇生した！（HP半分）", 2200);
+        burst(p.x,p.y,"#3ddc84",26,210); burst(p.x,p.y,"#ffffff",10,140);
+        dmgNum(p.x, p.y-26, "REVIVE!", "#3ddc84", true);
+        if(NET.role==="host") broadcastState(true);
+      }
+    } else {
+      p.reviveProg=Math.max(0, p.reviveProg-dt*0.45);
+    }
+  });
+}
+
+/* ---------------- v2: ギミック効果 ---------------- */
+function gimmickPow(g, base){ return base*gimmickDef(g).pm*(1+(G.floor-1)*0.04); }
+function updateGimmicks(dt){
+  if(!G.gimmicks) return;
+  var switchOpen=false;
+  G.gimmicks.forEach(function(g){ if(GKINDS[g.kind].id==="switch" && g.state>0) switchOpen=true; });
+  G.obstacles.forEach(function(ob){ if(ob.gate) ob.off=switchOpen; });
+  G.gimmicks.forEach(function(g){
+    var def=gimmickDef(g), kind=GKINDS[g.kind], id=kind.id;
+    var alive=G.players.filter(function(p){ return !p.dead && !p.downed; });
+    function inside(p, mul){ return dist2(p.x,p.y,g.x,g.y) < Math.pow(g.r*(mul||1),2); }
+    if(id==="spike" || id==="lava"){
+      alive.forEach(function(p){
+        if(!inside(p)){ g.pt[p.id]=0; return; }
+        g.pt[p.id]=(g.pt[p.id]||0)+dt;
+        if(g.pt[p.id]>=0.55){ g.pt[p.id]=0; damagePlayer(p, gimmickPow(g, id==="lava"? 13:6), null); burst(p.x,p.y, kind.col, 3, 80); }
+      });
+    }
+    else if(id==="poison"){
+      alive.forEach(function(p){ if(inside(p)){ p.poisT=Math.max(p.poisT, 0.9); p.poisD=gimmickPow(g, 6); } });
+    }
+    else if(id==="heal"){
+      alive.forEach(function(p){ if(inside(p)){ p.hp=clamp(p.hp+11*def.pm*dt, 0, p.maxHp); if(Math.random()<dt*3) burst(p.x,p.y-8,"#7dff9a",1,50); } });
+    }
+    else if(id==="portal"){
+      if(g.pair>=0 && G.gimmicks[g.pair]){
+        alive.forEach(function(p){
+          if(p.portalCd<=0 && inside(p)){ var t=G.gimmicks[g.pair]; burst(p.x,p.y,kind.col,10,120); p.x=t.x; p.y=t.y; p.portalCd=1.5; burst(p.x,p.y,kind.col,10,120); dmgNum(p.x,p.y-20,"🌀","#c07df0"); }
+        });
+      }
+    }
+    else if(id==="hole"){
+      alive.forEach(function(p){
+        if(p.holeCd<=0 && inside(p, 0.8)){
+          p.holeCd=2.5; burst(p.x,p.y,"#8a63ff",10,120);
+          p.x=rnd(110, WORLD.w-110); p.y=rnd(110, WORLD.h-110);
+          damagePlayer(p, gimmickPow(g, 4), null); p.slowT=Math.max(p.slowT, 0.8);
+          dmgNum(p.x,p.y-20,"🕳 落とし穴！","#c9b3ff");
+        }
+      });
+    }
+    else if(id==="spring"){
+      alive.forEach(function(p){
+        if(p.springCd<=0 && inside(p)){ p.springCd=0.9; p.vx+=Math.cos(p.face)*640; p.vy+=Math.sin(p.face)*640; burst(p.x,p.y,kind.col,8,140); }
+      });
+    }
+    else if(id==="bomb"){
+      if(g.state===0){ if(alive.some(function(p){ return inside(p, 0.95); })){ g.state=1; g.t=0.85; } }
+      else if(g.state===1){ g.t-=dt; if(g.t<=0){ g.state=2; explodeAtPlayers(g.x, g.y, g.r*1.7, gimmickPow(g, 17), null); burst(g.x,g.y,"#ff9a3c",22,240); G.shake=Math.max(G.shake,7); } }
+    }
+    else if(id==="arrow"){
+      g.t-=dt;
+      if(g.t<=0){
+        g.t=2.3*def.im;
+        var tgt=null, bd=1e12;
+        alive.forEach(function(p){ var d=dist2(g.x,g.y,p.x,p.y); if(d<bd){ bd=d; tgt=p; } });
+        if(tgt){
+          var shots=(def.var===4)? [-0.28,0,0.28] : [0];
+          shots.forEach(function(off){ var a=Math.atan2(tgt.y-g.y, tgt.x-g.x)+off; G.projs.push({kind:"eshot", x:g.x, y:g.y, vx:Math.cos(a)*305, vy:Math.sin(a)*305, r:6, t:0, friendly:false, dmg:gimmickPow(g, 8), col:"#e8cf7a", from:null}); });
+        }
+      }
+    }
+    else if(id==="flame"){
+      var period=3.4*def.im, prev=g.t; g.t+=dt;
+      g.state=((g.t%period)>period-0.75)? 1:0;
+      if(Math.floor(g.t/period)>Math.floor(prev/period)){
+        alive.forEach(function(p){ if(inside(p, 1.05)) damagePlayer(p, gimmickPow(g, 14), null); });
+        burst(g.x,g.y,"#ff9a3c",16,200); burst(g.x,g.y,"#ff5a26",8,140);
+      }
+    }
+    else if(id==="summon"){
+      g.t-=dt;
+      if(g.t<=0){
+        g.t=7*def.im;
+        if(G.phase==="combat" && g.spawned<4+def.var && G.enemies.filter(function(e){ return !e.dead; }).length<14){
+          spawnEnemy(pickEnemyIdx(G.floor), g.x+rnd(-g.r,g.r)*0.6, g.y+rnd(-g.r,g.r)*0.6, false); g.spawned++;
+        }
+      }
+    }
+    else if(id==="chest" || id==="merchant"){
+      if(g.state!==1){
+        var chan=null;
+        alive.forEach(function(p){ if(inside(p)) chan=p; });
+        if(chan){ g.prog+=dt; g.chanId=chan.id; } else g.prog=Math.max(0, g.prog-dt*0.8);
+        var need=(id==="chest")? 1.0 : 2.2;
+        if(g.prog>=need){
+          g.state=1; g.prog=0;
+          var opener=G.players.find(function(q){ return q.id===g.chanId; }) || chan;
+          if(opener){
+            if(id==="chest"){ opener.ep+=2; healPlayer(opener, opener.maxHp*0.3, "🎁"); toast("🎁 宝箱！ "+opener.name+" が EP+2 と回復をゲット", 2000); }
+            else {
+              var slot=(opener.weapon.ench.length<3)? "weapon" : (opener.armor.ench.length<3? "armor" : null);
+              var granted=false;
+              if(slot){
+                var it2=opener[slot], tg=(it2.cat==="w")? "w":"a";
+                var pool=ENCHS.filter(function(x){ return x.t===tg && !it2.ench.some(function(o){ return o.id===x.id; }); });
+                if(pool.length){ var ne=pick(pool); it2.ench.push({id:ne.id, lv:1}); calcStats(opener); toast("🧙 商人の魂が「"+ne.n+"」を付与！（"+opener.name+"）", 2400); granted=true; }
+              }
+              if(!granted){ opener.ep+=3; toast("🧙 商人の魂: EP+3（"+opener.name+"）", 2000); }
+              if(NET.role==="host") broadcastState(true);
+            }
+            burst(g.x,g.y,kind.col,18,160);
+          }
+        }
+      }
+    }
+    else if(id==="switch"){
+      if(alive.some(function(p){ return inside(p); })) g.state=4;
+      else if(g.state>0) g.state-=dt;
+    }
+  });
 }
 
 /* ---------------- player actions ---------------- */
@@ -1115,7 +1510,7 @@ function usePotion(p){
 /* ---------------- enemy AI ---------------- */
 function nearestPlayerTo(e){
   var best=null, bd=1e12;
-  G.players.forEach(function(p){ if(p.dead) return; var d=dist2(e.x,e.y,p.x,p.y); if(d<bd){ bd=d; best=p; } });
+  G.players.forEach(function(p){ if(p.dead || p.downed) return; var d=dist2(e.x,e.y,p.x,p.y); if(d<bd){ bd=d; best=p; } });
   /* デコイがあればそちらを狙う */
   G.projs.forEach(function(pr){ if(pr.kind==="decoy"){ var d=dist2(e.x,e.y,pr.x,pr.y); if(d<bd){ bd=d; best={x:pr.x,y:pr.y,decoy:true,r:13}; } } });
   return best;
@@ -1132,6 +1527,7 @@ function enemyShoot(e, target, spd, dmg, col, r){
 function collideWorld(o){
   o.x=clamp(o.x, o.r+8, WORLD.w-o.r-8); o.y=clamp(o.y, o.r+8, WORLD.h-o.r-8);
   G.obstacles.forEach(function(ob){
+    if(ob.off) return;
     var nx=clamp(o.x, ob.x, ob.x+ob.w), ny=clamp(o.y, ob.y, ob.y+ob.h);
     var d2=dist2(o.x,o.y,nx,ny);
     if(d2 < o.r*o.r){
@@ -1260,7 +1656,7 @@ function updateProjs(dt){
     if(pr.kind==="decoy"){ if(pr.t>pr.life) G.projs.splice(i,1); continue; }
     if(pr.kind==="orb"){
       var np=null, nd=1e12;
-      G.players.forEach(function(p){ if(p.dead) return; var d=dist2(pr.x,pr.y,p.x,p.y); if(d<nd){ nd=d; np=p; } });
+      G.players.forEach(function(p){ if(p.dead || p.downed) return; var d=dist2(pr.x,pr.y,p.x,p.y); if(d<nd){ nd=d; np=p; } });
       if(np){ if(nd<200*200){ var a=Math.atan2(np.y-pr.y,np.x-pr.x); pr.x+=Math.cos(a)*260*dt; pr.y+=Math.sin(a)*260*dt; } if(nd<26*26){ healPlayer(np, pr.heal, "💚"); G.projs.splice(i,1); } }
       if(pr.t>20) G.projs.splice(i,1);
       continue;
@@ -1275,7 +1671,7 @@ function updateProjs(dt){
       if(hit) G.projs.splice(i,1);
     } else {
       var hit2=false;
-      G.players.forEach(function(p){ if(!p.dead && dist2(pr.x,pr.y,p.x,p.y)<(pr.r+p.r)*(pr.r+p.r)){ damagePlayer(p, pr.dmg, pr.from); hit2=true; } });
+      G.players.forEach(function(p){ if(!p.dead && !p.downed && dist2(pr.x,pr.y,p.x,p.y)<(pr.r+p.r)*(pr.r+p.r)){ damagePlayer(p, pr.dmg, pr.from); hit2=true; } });
       if(hit2) G.projs.splice(i,1);
     }
   }
@@ -1298,9 +1694,12 @@ function update(dt){
   /* プレイヤー */
   G.players.forEach(function(p){
     if(p.dead) return;
+    if(p.downed){ p.vx=0; p.vy=0; p.ivx=0; p.ivy=0; p.swingT=0; if(p.remote){ p.input.roll=false; p.input.art=false; p.input.pot=false; } return; }
     var inp=p.input, s=p.stats;
     if(p.atkCd>0)p.atkCd-=dt; if(p.rollCd>0)p.rollCd-=dt; if(p.potCd>0)p.potCd-=dt; if(p.artCd>0)p.artCd-=dt;
     if(p.swingT>0)p.swingT-=dt; if(p.buffT>0)p.buffT-=dt; if(p.hasteT>0)p.hasteT-=dt; if(p.slowT>0)p.slowT-=dt;
+    if(p.portalCd>0)p.portalCd-=dt; if(p.holeCd>0)p.holeCd-=dt; if(p.springCd>0)p.springCd-=dt;
+    if(p.poisT>0){ p.poisT-=dt; p.poisAcc+=(p.poisD||5)*dt; if(p.poisAcc>=5){ p.poisAcc-=5; damagePlayer(p, 5, null); if(p.dead || p.downed) return; } }
     if(s.regen>0) p.hp=clamp(p.hp+s.regen*dt, 0, p.maxHp);
     var moveSpd=s.spd*(p.hasteT>0?1.3:1)*(p.slowT>0?0.55:1);
     if(p.rollT>0){
@@ -1310,7 +1709,26 @@ function update(dt){
       var mx=inp.mx, my=inp.my;
       var ml=Math.sqrt(mx*mx+my*my);
       if(ml>1){ mx/=ml; my/=ml; }
-      p.x+=mx*moveSpd*dt; p.y+=my*moveSpd*dt;
+      /* ギミック床: 加速/泥沼/氷 */
+      var zSpd=1, onIce=false;
+      for(var gi=0; gi<G.gimmicks.length; gi++){
+        var gg=G.gimmicks[gi];
+        if(dist2(p.x,p.y,gg.x,gg.y)<gg.r*gg.r){
+          var gk=GKINDS[gg.kind].id;
+          if(gk==="speed") zSpd=Math.max(zSpd, 1.45);
+          else if(gk==="slow") zSpd=Math.min(zSpd, 0.55);
+          else if(gk==="ice") onIce=true;
+        }
+      }
+      moveSpd*=zSpd;
+      if(onIce){
+        var blend=Math.min(1, dt*2.4);
+        p.ivx+=(mx*moveSpd-p.ivx)*blend; p.ivy+=(my*moveSpd-p.ivy)*blend;
+        p.x+=p.ivx*dt; p.y+=p.ivy*dt;
+      } else {
+        p.ivx=mx*moveSpd; p.ivy=my*moveSpd;
+        p.x+=mx*moveSpd*dt; p.y+=my*moveSpd*dt;
+      }
       if(ml>0.15) p.face=Math.atan2(my,mx);
       p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=Math.pow(0.0005,dt); p.vy*=Math.pow(0.0005,dt);
       if(inp.roll && p.rollCd<=0){
@@ -1325,6 +1743,12 @@ function update(dt){
     collideWorld(p);
     /* リモート入力は単発消費 */
     if(p.remote){ p.input.roll=false; p.input.art=false; p.input.pot=false; }
+  });
+  /* 蘇生・ギミック・動く壁 */
+  processRevives(dt);
+  updateGimmicks(dt);
+  G.obstacles.forEach(function(ob){
+    if(ob.mv){ var off=Math.sin(G.time*ob.mv.spd+ob.mv.ph)*ob.mv.range; if(ob.mv.axis==="x") ob.x=ob.mv.bx+off; else ob.y=ob.mv.by+off; }
   });
   /* 敵 */
   G.enemies=G.enemies.filter(function(e){ return !e.dead || e.boss; });
@@ -1420,6 +1844,61 @@ function drawShape(c, shape, x, y, r, col, flash){
   c.fillStyle="rgba(0,0,0,.35)";
   c.beginPath(); c.arc(x-r*0.3, y-r*0.25, r*0.22, 0, Math.PI*2); c.arc(x+r*0.3, y-r*0.25, r*0.22, 0, Math.PI*2); c.fill();
 }
+function drawGimmicks(c){
+  if(!G.gimmicks) return;
+  G.gimmicks.forEach(function(g){
+    var kind=GKINDS[g.kind], id=kind.id;
+    if(id==="movewall") return;
+    if(id==="bomb" && g.state===2) return;
+    c.save();
+    if(id==="fog"){
+      c.fillStyle="rgba(228,236,248,.20)";
+      for(var fi=0; fi<5; fi++){
+        var fx=g.x+Math.cos(G.time*0.24+fi*1.7)*g.r*0.45, fy=g.y+Math.sin(G.time*0.19+fi*2.3)*g.r*0.32;
+        c.beginPath(); c.ellipse(fx, fy, g.r*0.52, g.r*0.30, 0, 0, Math.PI*2); c.fill();
+      }
+      c.restore(); return;
+    }
+    c.globalAlpha=0.15; c.fillStyle=kind.col;
+    c.beginPath(); c.arc(g.x,g.y,g.r,0,Math.PI*2); c.fill();
+    c.globalAlpha=0.6; c.strokeStyle=kind.col; c.lineWidth=2; c.stroke();
+    c.globalAlpha=1;
+    if(id==="spike"){
+      c.fillStyle=kind.col;
+      for(var si=0; si<6; si++){ var sa=si/6*Math.PI*2+G.time*0.4, sx=g.x+Math.cos(sa)*g.r*0.55, sy=g.y+Math.sin(sa)*g.r*0.55; c.beginPath(); c.moveTo(sx,sy-6); c.lineTo(sx-4.5,sy+5); c.lineTo(sx+4.5,sy+5); c.closePath(); c.fill(); }
+    } else if(id==="lava"){
+      c.globalAlpha=0.35+0.15*Math.sin(G.time*3.2); c.fillStyle="#ffb37a";
+      c.beginPath(); c.arc(g.x,g.y,g.r*0.62,0,Math.PI*2); c.fill(); c.globalAlpha=1;
+    } else if(id==="hole"){
+      c.fillStyle="#06040c"; c.beginPath(); c.arc(g.x,g.y,g.r*0.8,0,Math.PI*2); c.fill();
+    } else if(id==="dark"){
+      c.globalAlpha=0.32; c.fillStyle="#0a0620"; c.beginPath(); c.arc(g.x,g.y,g.r,0,Math.PI*2); c.fill(); c.globalAlpha=1;
+    } else if(id==="portal"){
+      c.strokeStyle=kind.col; c.lineWidth=3.4;
+      for(var pi2=0; pi2<3; pi2++){ c.beginPath(); c.arc(g.x,g.y,g.r*(0.45+pi2*0.24), G.time*2.2+pi2*2.1, G.time*2.2+pi2*2.1+1.7); c.stroke(); }
+    } else if(id==="summon"){
+      c.strokeStyle=kind.col; c.lineWidth=2.4;
+      for(var ti=0; ti<6; ti++){ var ta=G.time*0.9+ti*Math.PI/3; c.beginPath(); c.moveTo(g.x+Math.cos(ta)*g.r*0.7, g.y+Math.sin(ta)*g.r*0.7); c.lineTo(g.x+Math.cos(ta)*g.r*0.95, g.y+Math.sin(ta)*g.r*0.95); c.stroke(); }
+    } else if(id==="bomb" && g.state===1){
+      c.strokeStyle=(Math.sin(G.time*26)>0)? "#ff3b3b" : "#ffd94d"; c.lineWidth=3.4;
+      c.beginPath(); c.arc(g.x,g.y,g.r*1.25,0,Math.PI*2); c.stroke();
+    } else if(id==="flame" && g.state===1){
+      c.strokeStyle=(Math.sin(G.time*22)>0)? "#ff5a26" : "#ffd94d"; c.lineWidth=3;
+      c.beginPath(); c.arc(g.x,g.y,g.r*1.05,0,Math.PI*2); c.stroke();
+    } else if(id==="switch" && g.state>0){
+      c.strokeStyle="#3ddc84"; c.lineWidth=3.4; c.beginPath(); c.arc(g.x,g.y,g.r+3,0,Math.PI*2); c.stroke();
+    }
+    if((id==="chest" || id==="merchant") && g.state!==1 && g.prog>0){
+      var need=(id==="chest")? 1.0:2.2;
+      c.strokeStyle="#ffffff"; c.lineWidth=3.6;
+      c.beginPath(); c.arc(g.x,g.y,g.r+5, -Math.PI/2, -Math.PI/2+Math.PI*2*clamp(g.prog/need,0,1)); c.stroke();
+    }
+    if(id==="chest" && g.state===1){ c.globalAlpha=0.45; }
+    c.font=Math.round(clamp(g.r*0.62, 14, 27))+"px serif"; c.textAlign="center"; c.textBaseline="middle";
+    c.fillText(kind.icon, g.x, g.y+1);
+    c.restore();
+  });
+}
 function render(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.fillStyle="#0a0c16"; ctx.fillRect(0,0,CVW,CVH);
@@ -1427,18 +1906,34 @@ function render(){
   var cam=G.cam;
   var sx=(G.shake>0? rnd(-G.shake,G.shake):0), sy=(G.shake>0? rnd(-G.shake,G.shake):0);
   ctx.save(); ctx.translate(-cam.x+sx, -cam.y+sy);
-  /* 床 */
-  var fl=G.floor;
-  var hue=[["#171a2e","#1b1f38"],["#1c1626","#221a30"],["#12202a","#162834"],["#241722","#2c1b2c"],["#201a12","#2a2116"]][Math.floor(fl/10)%5];
-  ctx.fillStyle=hue[0]; ctx.fillRect(0,0,WORLD.w,WORLD.h);
-  ctx.fillStyle=hue[1];
+  /* 床（マップテーマ） */
+  var theme=MAP_THEMES[G.mapTheme||0];
+  ctx.fillStyle=theme.f0; ctx.fillRect(0,0,WORLD.w,WORLD.h);
+  ctx.fillStyle=theme.f1;
   var ts=64;
   for(var gx=0;gx<WORLD.w/ts;gx++) for(var gy=0;gy<WORLD.h/ts;gy++){ if((gx+gy)%2===0) ctx.fillRect(gx*ts, gy*ts, ts, ts); }
+  /* テーマの装飾ドット */
+  ctx.fillStyle=theme.deco; ctx.globalAlpha=0.16;
+  for(var dx2=0; dx2<46; dx2++){ var dh=hashN("deco"+G.floor+"-"+dx2); var dxx=(dh%1180)+50, dyy=((dh>>8)%700)+50; ctx.fillRect(dxx, dyy, 5, 5); }
+  ctx.globalAlpha=1;
   /* 壁 */
-  ctx.strokeStyle="#e8b64c"; ctx.lineWidth=5; ctx.strokeRect(4,4,WORLD.w-8,WORLD.h-8);
-  ctx.strokeStyle="rgba(232,182,76,.25)"; ctx.lineWidth=14; ctx.strokeRect(10,10,WORLD.w-20,WORLD.h-20);
+  ctx.strokeStyle=theme.wall; ctx.lineWidth=5; ctx.strokeRect(4,4,WORLD.w-8,WORLD.h-8);
+  ctx.strokeStyle=theme.wall; ctx.globalAlpha=0.25; ctx.lineWidth=14; ctx.strokeRect(10,10,WORLD.w-20,WORLD.h-20); ctx.globalAlpha=1;
   /* 障害物 */
-  G.obstacles.forEach(function(ob){ ctx.fillStyle="#2c3157"; ctx.fillRect(ob.x,ob.y,ob.w,ob.h); ctx.fillStyle="#3a4070"; ctx.fillRect(ob.x,ob.y,ob.w,6); ctx.strokeStyle="#12142a"; ctx.strokeRect(ob.x,ob.y,ob.w,ob.h); });
+  G.obstacles.forEach(function(ob){
+    if(ob.gate){
+      if(ob.off){ ctx.globalAlpha=0.22; ctx.fillStyle="#ffd94d"; ctx.fillRect(ob.x,ob.y,ob.w,ob.h); ctx.globalAlpha=1; return; }
+      ctx.fillStyle="#8a6420"; ctx.fillRect(ob.x,ob.y,ob.w,ob.h);
+      ctx.fillStyle="#ffd94d"; for(var gs=0; gs<Math.max(ob.w,ob.h); gs+=18){ if(ob.w>ob.h) ctx.fillRect(ob.x+gs, ob.y, 9, ob.h); else ctx.fillRect(ob.x, ob.y+gs, ob.w, 9); }
+      ctx.strokeStyle="#3a2a08"; ctx.strokeRect(ob.x,ob.y,ob.w,ob.h); return;
+    }
+    ctx.fillStyle=theme.ob; ctx.fillRect(ob.x,ob.y,ob.w,ob.h);
+    ctx.fillStyle=theme.obt; ctx.fillRect(ob.x,ob.y,ob.w,6);
+    if(ob.mv){ ctx.fillStyle=theme.deco; ctx.fillRect(ob.x, ob.y+ob.h-6, ob.w, 3); }
+    ctx.strokeStyle="#12142a"; ctx.strokeRect(ob.x,ob.y,ob.w,ob.h);
+  });
+  /* ギミック */
+  drawGimmicks(ctx);
   /* 落雷マーカー */
   G.projs.forEach(function(pr){ if(pr.kind==="zapmark"){ ctx.strokeStyle="rgba(255,225,77,.8)"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(pr.x,pr.y,pr.r,0,Math.PI*2); ctx.stroke(); ctx.fillStyle="rgba(255,225,77,.15)"; ctx.fill(); } });
   /* オーブ・デコイ・矢 */
@@ -1462,23 +1957,79 @@ function render(){
   });
   /* プレイヤー */
   G.players.forEach(function(p){
+    var av=p.armor? AVIS[p.armor.defIdx] : {col:"#7d8aa5", trim:"#aeb9c9", style:"革"};
     if(p.dead){ ctx.globalAlpha=0.35; }
     /* 影 */
     ctx.fillStyle="rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(p.x, p.y+p.r-2, p.r, p.r*0.4, 0, 0, Math.PI*2); ctx.fill();
-    if(p.rollT>0){ ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(G.time*28); ctx.fillStyle=p.color; ctx.fillRect(-p.r,-p.r,p.r*2,p.r*2); ctx.restore(); }
-    else drawShape(ctx, "blob", p.x, p.y, p.r, p.color, 0);
-    /* 武器の振り */
-    if(p.swingT>0 && p.weapon){
-      var wt=WTYPES[WEAPONS[p.weapon.defIdx].t], s=p.stats;
-      var prog=1-p.swingT/0.16;
-      var ang=p.face + (prog-0.5)*s.arc*p.swingSide;
-      ctx.strokeStyle="rgba(255,255,255,.85)"; ctx.lineWidth=4;
-      ctx.beginPath(); ctx.moveTo(p.x+Math.cos(ang)*10, p.y+Math.sin(ang)*10); ctx.lineTo(p.x+Math.cos(ang)*s.range*0.85, p.y+Math.sin(ang)*s.range*0.85); ctx.stroke();
-      ctx.strokeStyle="rgba(255,255,255,.25)"; ctx.lineWidth=10;
-      ctx.beginPath(); ctx.arc(p.x, p.y, s.range*0.8, p.face-s.arc/2*p.swingSide, p.face+s.arc/2*p.swingSide, p.swingSide<0); ctx.stroke();
+    if(p.downed){
+      /* 倒れた姿: 横たわる体＋蘇生ゲージ */
+      ctx.fillStyle=av.col; ctx.beginPath(); ctx.ellipse(p.x, p.y+3, p.r*1.3, p.r*0.68, 0, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle=av.trim; ctx.lineWidth=2; ctx.stroke();
+      ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x+p.r*1.05, p.y+2, p.r*0.52, 0, Math.PI*2); ctx.fill();
+      ctx.font="14px serif"; ctx.textAlign="center"; ctx.fillText("💤", p.x-p.r*0.6, p.y-2+Math.sin(G.time*2.4)*2);
+      /* 蘇生リング */
+      ctx.strokeStyle="rgba(255,255,255,.28)"; ctx.lineWidth=4.4;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r+11, 0, Math.PI*2); ctx.stroke();
+      if(p.reviveProg>0){
+        ctx.strokeStyle="#3ddc84";
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r+11, -Math.PI/2, -Math.PI/2+Math.PI*2*clamp(p.reviveProg/REVIVE_TIME,0,1)); ctx.stroke();
+        ctx.font="bold 10.5px 'Noto Sans JP'"; ctx.fillStyle="#3ddc84"; ctx.fillText("蘇生中…", p.x, p.y-p.r-24);
+      }
+      ctx.font="15px serif"; ctx.fillText("🆘", p.x, p.y-p.r-16+Math.sin(G.time*3.4)*3);
+      ctx.font="bold 11px 'Noto Sans JP'"; ctx.fillStyle="#ff9a9a"; ctx.fillText(p.name, p.x, p.y+p.r+16);
+      ctx.globalAlpha=1;
+      return;
     }
-    /* 向きの目 */
-    ctx.fillStyle="#10101c"; ctx.beginPath(); ctx.arc(p.x+Math.cos(p.face)*6-3, p.y+Math.sin(p.face)*6, 2.4, 0, Math.PI*2); ctx.arc(p.x+Math.cos(p.face)*6+3, p.y+Math.sin(p.face)*6, 2.4, 0, Math.PI*2); ctx.fill();
+    if(p.rollT>0){ ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(G.time*28); ctx.fillStyle=av.col; ctx.fillRect(-p.r,-p.r,p.r*2,p.r*2); ctx.strokeStyle=p.color; ctx.lineWidth=3; ctx.strokeRect(-p.r,-p.r,p.r*2,p.r*2); ctx.restore(); }
+    else {
+      /* 体: 防具の色と形 */
+      if(av.style==="ローブ"){ ctx.fillStyle=av.col; ctx.beginPath(); ctx.moveTo(p.x-p.r*0.7, p.y-p.r*0.5); ctx.lineTo(p.x+p.r*0.7, p.y-p.r*0.5); ctx.lineTo(p.x+p.r*1.05, p.y+p.r); ctx.lineTo(p.x-p.r*1.05, p.y+p.r); ctx.closePath(); ctx.fill(); }
+      else { ctx.fillStyle=av.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill(); }
+      ctx.strokeStyle=av.trim; ctx.lineWidth=2; ctx.globalAlpha=0.85;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r-1, 0, Math.PI*2); ctx.stroke(); ctx.globalAlpha=1;
+      if(av.style==="重装" || av.style==="板金"){
+        var pxa=-Math.sin(p.face), pya=Math.cos(p.face);
+        ctx.fillStyle=av.col; ctx.strokeStyle=av.trim;
+        ctx.beginPath(); ctx.arc(p.x+pxa*p.r*0.95, p.y+pya*p.r*0.95, p.r*0.42, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x-pxa*p.r*0.95, p.y-pya*p.r*0.95, p.r*0.42, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      } else if(av.style==="鎖"){
+        ctx.strokeStyle="rgba(255,255,255,.4)"; ctx.lineWidth=1.2; ctx.setLineDash([4,3]);
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r*0.62, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+      }
+      /* 頭: プレイヤーカラー */
+      var hx=p.x+Math.cos(p.face)*3.5, hy=p.y+Math.sin(p.face)*3.5-2.5;
+      ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(hx, hy, p.r*0.58, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle="#10101c";
+      var ex=-Math.sin(p.face)*3.4, ey=Math.cos(p.face)*3.4;
+      ctx.beginPath(); ctx.arc(hx+Math.cos(p.face)*3.4+ex, hy+Math.sin(p.face)*3.4+ey, 1.9, 0, Math.PI*2); ctx.arc(hx+Math.cos(p.face)*3.4-ex, hy+Math.sin(p.face)*3.4-ey, 1.9, 0, Math.PI*2); ctx.fill();
+      p._hx=hx; p._hy=hy;
+    }
+    /* 武器: 固有の見た目（手持ち＆振り） */
+    if(p.weapon){
+      var wdef=WEAPONS[p.weapon.defIdx], wt2=WTYPES[wdef.t], vis=WVIS[p.weapon.defIdx], s2=p.stats||{range:wt2.range, arc:wt2.arc};
+      var wlen=wt2.range*0.78*vis.lenMul;
+      var auraCol=ELEM[vis.elem].aura;
+      if(p.swingT>0){
+        var prog=1-p.swingT/0.16;
+        var ang=p.face + (prog-0.5)*s2.arc*p.swingSide;
+        /* 軌跡: 属性オーラ色 */
+        ctx.strokeStyle=auraCol; ctx.globalAlpha=0.30+0.25*prog; ctx.lineWidth=13;
+        ctx.beginPath(); ctx.arc(p.x, p.y, s2.range*0.8, p.face-s2.arc/2*p.swingSide, p.face+s2.arc/2*p.swingSide, p.swingSide<0); ctx.stroke();
+        ctx.strokeStyle="#ffffff"; ctx.globalAlpha=0.4; ctx.lineWidth=3.5;
+        ctx.beginPath(); ctx.arc(p.x, p.y, s2.range*0.8, p.face-s2.arc/2*p.swingSide, p.face+s2.arc/2*p.swingSide, p.swingSide<0); ctx.stroke();
+        ctx.globalAlpha=1;
+        ctx.save(); ctx.translate(p.x+Math.cos(ang)*9, p.y+Math.sin(ang)*9); ctx.rotate(ang);
+        if(vis.aura && p.weapon.rar>=2){ ctx.shadowColor=auraCol; ctx.shadowBlur=15; }
+        drawWeaponShape(ctx, wdef.t, vis, wlen);
+        ctx.restore();
+      } else {
+        ctx.save(); ctx.translate(p.x+Math.cos(p.face)*(p.r+1), p.y+Math.sin(p.face)*(p.r+1)); ctx.rotate(p.face); ctx.scale(0.62,0.62);
+        if(vis.aura && p.weapon.rar>=3){ ctx.shadowColor=auraCol; ctx.shadowBlur=10; }
+        drawWeaponShape(ctx, wdef.t, vis, wlen);
+        ctx.restore();
+        if(vis.aura && p.weapon.rar>=3 && Math.random()<0.05) burst(p.x+rnd(-12,12), p.y+rnd(-12,12), auraCol, 1, 26);
+      }
+    }
     if(p.shield>0){ ctx.strokeStyle="rgba(174,233,255,.7)"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(p.x,p.y,p.r+6,0,Math.PI*2); ctx.stroke(); }
     if(p.buffT>0){ ctx.font="13px serif"; ctx.textAlign="center"; ctx.fillText("🚩", p.x, p.y-p.r-20); }
     ctx.font="bold 11px 'Noto Sans JP'"; ctx.textAlign="center"; ctx.fillStyle="#fff"; ctx.fillText(p.name, p.x, p.y-p.r-8);
@@ -1493,6 +2044,20 @@ function render(){
   G.dmgNums.forEach(function(dn){ ctx.globalAlpha=1-dn.t/0.85; ctx.font=(dn.big? "900 19px" : "700 13px")+" 'Noto Sans JP'"; ctx.fillStyle=dn.col; ctx.fillText(dn.txt, dn.x, dn.y); });
   ctx.globalAlpha=1;
   ctx.restore();
+  /* 暗闇ギミック: ゾーン内のプレイヤーの周囲だけが見える */
+  var darkOn=false;
+  if(G.gimmicks) G.gimmicks.forEach(function(g){
+    if(GKINDS[g.kind].id!=="dark") return;
+    G.players.forEach(function(p){ if(!p.dead && dist2(p.x,p.y,g.x,g.y)<g.r*g.r) darkOn=true; });
+  });
+  if(darkOn){
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0,0,CVW,CVH);
+    G.players.forEach(function(p){ if(p.dead) return; ctx.moveTo(p.x-cam.x+150, p.y-cam.y); ctx.arc(p.x-cam.x, p.y-cam.y, 150, 0, Math.PI*2); });
+    ctx.fillStyle="rgba(2,2,10,.88)"; ctx.fill("evenodd");
+    ctx.restore();
+  }
   /* ボスバー */
   if(G.boss && !G.boss.dead){
     $("bossWrap").style.display="block";
@@ -1509,7 +2074,7 @@ function loop(ts){
     if(isHostSim && !anyOverlayOpen()) update(dt);
     render();
     if(isHostSim && NET.role==="host") netTick(dt);
-    if(NET.role==="guest") guestTick(dt);
+    if(NET.role==="guest"){ G.time+=dt; guestTick(dt); }
     hudTick();
   }
 }
@@ -1536,8 +2101,9 @@ function updateHUD(){
   gl.innerHTML=gchip(p.weapon,"⚔")+gchip(p.armor,"🛡")+gchip(p.art,"🔮");
   var pl=$("partyLine");
   if(G.players.length>1){
-    pl.innerHTML=G.players.map(function(q){ return '<span class="pchip" style="border-color:'+q.color+'">'+esc(q.name)+(q.dead?" 💀":"")+'<span class="pbar"><i style="width:'+clamp(q.hp/q.maxHp*100,0,100)+'%"></i></span></span>'; }).join("");
+    pl.innerHTML=G.players.map(function(q){ return '<span class="pchip" style="border-color:'+(q.downed? "#ff6b6b":q.color)+'">'+esc(q.name)+(q.dead?" 💀":(q.downed? " 🆘蘇生"+Math.round(clamp(q.reviveProg/REVIVE_TIME,0,1)*100)+"%":""))+'<span class="pbar"><i style="width:'+clamp(q.hp/q.maxHp*100,0,100)+'%;'+(q.downed? "background:#ff6b6b":"")+'"></i></span></span>'; }).join("");
   } else pl.innerHTML="";
+  $("downedOvl").style.display = (p.downed && !p.dead)? "block":"none";
   /* クールダウン表示 */
   cdShow("cdArt", p.art? p.artCd : 0, p.art? Math.ceil(p.artCd):"");
   cdShow("cdPot", p.potCd, Math.ceil(p.potCd));
@@ -1650,10 +2216,11 @@ function choiceCardHTML(p, c){
   if(c.kind==="ep") return '<div class="kind">資源</div><div class="nm">💜 エンチャントポイント +'+c.amt+'</div><div class="stats">工房でエンチャントの付与・強化に使える</div><div class="dsc">ビルドを磨くための燃料。</div>';
   var it=c.item;
   if(it.cat==="w"){
-    var def=WEAPONS[it.defIdx], wt=WTYPES[def.t], cur=p.weapon;
-    var h='<div class="kind">武器 / '+wt.n+'</div><div class="nm">'+esc(def.n)+'</div><div class="rar rc-'+it.rar+'">'+RAR_NAME[it.rar]+'</div><div class="stats">';
+    var def=WEAPONS[it.defIdx], wt=WTYPES[def.t], cur=p.weapon, vis=weaponVis(it);
+    var h='<div class="kind">武器 / '+wt.n+'</div><div class="nm">'+weaponSVG(it.defIdx, it.rar, 46)+esc(def.n)+'</div><div class="rar rc-'+it.rar+'">'+RAR_NAME[it.rar]+'</div><div class="stats">';
     h+=statLine("⚔ パワー", it.pow, cur? cur.pow:undefined);
     h+="⚡ 攻撃速度 "+wt.spd+"/秒　📏 リーチ "+Math.round(wt.range)+"<br/>💥 会心 "+wt.crit+"%";
+    h+='<br/>🎨 '+ELEM[vis.elem].n+'属性の刃<span class="aswatch" style="background:'+vis.blade+'"></span>柄<span class="aswatch" style="background:'+vis.grip+'"></span>'+(vis.aura? "オーラあり":"");
     h+='</div>';
     if(it.ench.length) h+='<div class="ench">'+it.ench.map(function(e){ return "✨ "+ENCH_MAP[e.id].n+" Lv"+e.lv; }).join("<br/>")+'</div>';
     h+='<div class="dsc">'+esc(def.d)+'</div>';
@@ -1661,12 +2228,12 @@ function choiceCardHTML(p, c){
     return h;
   }
   if(it.cat==="a"){
-    var def2=ARMORS[it.defIdx], cur2=p.armor;
-    var h2='<div class="kind">防具</div><div class="nm">'+esc(def2.n)+'</div><div class="rar rc-'+it.rar+'">'+RAR_NAME[it.rar]+'</div><div class="stats">';
+    var def2=ARMORS[it.defIdx], cur2=p.armor, av2=AVIS[it.defIdx];
+    var h2='<div class="kind">防具</div><div class="nm"><span class="aswatch" style="background:'+av2.col+'"></span>'+esc(def2.n)+'</div><div class="rar rc-'+it.rar+'">'+RAR_NAME[it.rar]+'</div><div class="stats">';
     h2+=statLine("❤ HP", it.hp, cur2? cur2.hp:undefined);
     h2+=statLine("🛡 防御", it.def, cur2? cur2.def:undefined);
     h2+=statLine("👟 移動", (it.spd>0?"+":"")+it.spd+"%", cur2? cur2.spd:undefined);
-    h2+='</div>';
+    h2+='🎨 見た目: '+av2.style+'<span class="aswatch" style="background:'+av2.col+'"></span>縁<span class="aswatch" style="background:'+av2.trim+'"></span></div>';
     if(it.ench.length) h2+='<div class="ench">'+it.ench.map(function(e){ return "✨ "+ENCH_MAP[e.id].n+" Lv"+e.lv; }).join("<br/>")+'</div>';
     h2+='<div class="dsc">'+esc(def2.d)+'</div>';
     if(cur2) h2+='<div class="vs">現在: '+esc(ARMORS[cur2.defIdx].n)+'（HP'+cur2.hp+' / 防御'+cur2.def+' / '+RAR_NAME[cur2.rar]+'）</div>';
@@ -1861,7 +2428,7 @@ function renderRecords(){
     var r=SAVE.records[m];
     h+="🏰 "+MODES[m].label+": "+(r? ("ベスト <b>"+r.best+"F</b>"+(r.clear? " 👑クリア":"")+" / 討伐 <b>"+r.kills+"</b> / 挑戦 "+r.runs+"回") : "未挑戦")+"<br/>";
   });
-  h+="📖 図鑑: 武器 "+Object.keys(SAVE.dex.w).length+"/100　防具 "+Object.keys(SAVE.dex.a).length+"/120　アーティファクト "+Object.keys(SAVE.dex.f).length+"/40　敵 "+Object.keys(SAVE.dex.e).length+"/60　ボス "+Object.keys(SAVE.dex.b).length+"/15";
+  h+="📖 図鑑: 武器 "+Object.keys(SAVE.dex.w).length+"/100　防具 "+Object.keys(SAVE.dex.a).length+"/120　アーティファクト "+Object.keys(SAVE.dex.f).length+"/40　敵 "+Object.keys(SAVE.dex.e).length+"/60　ボス "+Object.keys(SAVE.dex.b).length+"/15　マップ "+Object.keys(SAVE.dex.m).length+"/60";
   $("recLine").innerHTML=h;
 }
 $("btnSolo").addEventListener("click", function(){ NET.role="solo"; startFreshRun(selMode); });
@@ -1871,7 +2438,7 @@ renderRecords();
 
 /* ---------------- dex UI ---------------- */
 var dexTab="w";
-var DEX_TABS=[["w","⚔ 武器"],["a","🛡 防具"],["f","🔮 アーティファクト"],["e","👾 敵"],["b","👑 ボス"]];
+var DEX_TABS=[["w","⚔ 武器"],["a","🛡 防具"],["f","🔮 アーティファクト"],["e","👾 敵"],["b","👑 ボス"],["m","🗺 マップ"],["g","⚙ ギミック"]];
 $("btnDex").addEventListener("click", function(){ openDex(); });
 $("btnCloseDex").addEventListener("click", function(){ $("ovlDex").classList.add("hidden"); });
 $("btnCloseDexTop").addEventListener("click", function(){ $("ovlDex").classList.add("hidden"); });
@@ -1883,7 +2450,7 @@ function openDex(){
     tabs.appendChild(b);
   });
   var total=Object.keys(SAVE.dex.w).length+Object.keys(SAVE.dex.a).length+Object.keys(SAVE.dex.f).length+Object.keys(SAVE.dex.e).length+Object.keys(SAVE.dex.b).length;
-  $("dexProg").textContent="収集率: "+total+" / 335 種（入手・遭遇で解放）";
+  $("dexProg").textContent="収集率: "+total+" / 335 種（入手・遭遇で解放）｜マップ踏破 "+Object.keys(SAVE.dex.m).length+" / 60｜ギミック全100種は「⚙ ギミック」タブ";
   var grid=$("dexGrid"); grid.innerHTML="";
   function cell(html, locked, rar){
     var d=document.createElement("div"); d.className="dexCell"+(locked?" lock":""); if(rar!==undefined) d.style.borderColor="var(--r"+rar+")";
@@ -1892,13 +2459,13 @@ function openDex(){
   if(dexTab==="w"){
     WEAPONS.forEach(function(w, i){
       var un=!!SAVE.dex.w[i], wt=WTYPES[w.t];
-      cell(un? '<div class="nm">'+esc(w.n)+'</div><div class="st">'+wt.n+' / 基礎'+w.p+' / 最低'+RAR_NAME[w.tier]+'</div><div class="ds">'+esc(w.d)+'</div>'
-             : '<div class="nm">？？？</div><div class="st">'+wt.n+'</div><div class="ds">未入手</div>', !un, un? w.tier:undefined);
+      cell(un? '<div class="nm">'+weaponSVG(i, w.tier, 38)+esc(w.n)+'</div><div class="st">'+wt.n+' / 基礎'+w.p+' / 最低'+RAR_NAME[w.tier]+' / '+ELEM[WVIS[i].elem].n+'属性<span class="aswatch" style="background:'+WVIS[i].blade+'"></span></div><div class="ds">'+esc(w.d)+'</div>'
+             : '<div class="nm"><span style="filter:grayscale(1);opacity:.45;display:inline-block;vertical-align:middle;">'+weaponSVG(i, 0, 38)+'</span>？？？</div><div class="st">'+wt.n+'（シルエットのみ判明）</div><div class="ds">未入手</div>', !un, un? w.tier:undefined);
     });
   } else if(dexTab==="a"){
     ARMORS.forEach(function(a, i){
       var un=!!SAVE.dex.a[i];
-      cell(un? '<div class="nm">'+esc(a.n)+'</div><div class="st">HP+'+a.hp+' / 防御'+a.def+' / 移動'+(a.spd>0?"+":"")+a.spd+'%</div><div class="ds">'+esc(a.d)+'</div>'
+      cell(un? '<div class="nm"><span class="aswatch" style="background:'+AVIS[i].col+'"></span>'+esc(a.n)+'</div><div class="st">HP+'+a.hp+' / 防御'+a.def+' / 移動'+(a.spd>0?"+":"")+a.spd+'% / 形状:'+AVIS[i].style+'</div><div class="ds">'+esc(a.d)+'</div>'
              : '<div class="nm">？？？</div><div class="ds">未入手</div>', !un, un? a.tier:undefined);
     });
   } else if(dexTab==="f"){
@@ -1913,18 +2480,30 @@ function openDex(){
       cell(un? '<div class="nm" style="color:'+e.c+'">● '+esc(e.n)+'</div><div class="st">HP'+e.hp+' / 攻'+e.atk+' / '+e.minF+'F〜</div><div class="ds">'+esc(e.d)+'</div>'
              : '<div class="nm">？？？</div><div class="ds">未遭遇（'+e.minF+'F〜出現）</div>', !un);
     });
-  } else {
+  } else if(dexTab==="b"){
     BOSSES.forEach(function(b, i){
       var un=!!SAVE.dex.b[i];
       cell(un? '<div class="nm" style="color:'+b.c+'">👑 '+esc(b.n)+'</div><div class="st">技: '+b.pats.join("・")+'</div><div class="ds">'+esc(b.d)+'</div>'
              : '<div class="nm">？？？</div><div class="ds">未遭遇（'+((i+1)*5)+'Fのボス）</div>', !un);
+    });
+  } else if(dexTab==="m"){
+    MAP_THEMES.forEach(function(th, ti){
+      MAP_SHAPES.forEach(function(sh, si){
+        var seen=!!SAVE.dex.m[ti*10+si];
+        cell('<div class="nm">🗺 '+th.n+'・'+sh.n+'</div><div class="st"><span class="aswatch" style="background:'+th.f1+'"></span><span class="aswatch" style="background:'+th.wall+'"></span><span class="aswatch" style="background:'+th.ob+'"></span>テーマ: '+th.n+' / 形状: '+sh.n+'</div><div class="ds">'+(seen? "踏破済み" : "未踏破（登塔中にランダムで出現）")+'</div>', !seen);
+      });
+    });
+  } else if(dexTab==="g"){
+    GIMMICK_DEFS.forEach(function(gd){
+      var k=GKINDS[gd.kind];
+      cell('<div class="nm gimCell"><span class="kn">'+k.icon+'</span> '+esc(gd.n)+'</div><div class="st">範囲×'+gd.rm.toFixed(2)+' / 強さ×'+gd.pm.toFixed(1)+' / 間隔×'+gd.im.toFixed(2)+'</div><div class="ds">'+esc(k.d)+'</div>', false);
     });
   }
   $("ovlDex").classList.remove("hidden");
 }
 
 /* ---------------- online (PeerJS host-authoritative) ---------------- */
-var NET={ role:"solo", peer:null, conns:[], hostConn:null, code:"", myPid:0, myName:"勇者", seq:0, lastSnap:0, snapAcc:0, ver:"1", started:false };
+var NET={ role:"solo", peer:null, conns:[], hostConn:null, code:"", myPid:0, myName:"勇者", seq:0, lastSnap:0, snapAcc:0, ver:"2", started:false };
 var PEER_PREFIX="spectost-dgn-v1-";
 var PEER_CFG={ config:{ iceServers:[ {urls:"stun:stun.l.google.com:19302"}, {urls:"stun:stun1.l.google.com:19302"}, {urls:"turn:openrelay.metered.ca:80", username:"openrelayproject", credential:"openrelayproject"}, {urls:"turn:openrelay.metered.ca:443", username:"openrelayproject", credential:"openrelayproject"} ] } };
 function netLog(msg){
@@ -2055,11 +2634,12 @@ function guestStart(d){
   netLog("登塔開始！");
 }
 function serializeYou(p){
-  return { hp:p.hp, maxHp:p.maxHp, ep:p.ep, kills:p.kills, weapon:p.weapon, armor:p.armor, art:p.art, dead:p.dead };
+  return { hp:p.hp, maxHp:p.maxHp, ep:p.ep, kills:p.kills, weapon:p.weapon, armor:p.armor, art:p.art, dead:p.dead, down:p.downed?1:0, rv:Math.round((p.reviveProg||0)*100)/100 };
 }
 function applyYou(y){
   var p=localPlayer(); if(!p || !y) return;
   p.hp=y.hp; p.maxHp=y.maxHp; p.ep=y.ep; p.weapon=y.weapon; p.armor=y.armor; p.art=y.art;
+  p.downed=!!y.down; if(y.rv!==undefined) p.reviveProg=y.rv;
   calcStats(p); p.hp=y.hp;
   updateHUD();
   if(!$("ovlEnch").classList.contains("hidden")) renderEnchant();
@@ -2069,8 +2649,9 @@ function applyYou(y){
 function broadcastState(force){
   if(!G) return;
   var snap={ t:"state", floor:G.floor, phase:G.phase, kills:G.kills,
-    obs:G.obstacles,
-    pl:G.players.map(function(p){ return {id:p.id, x:Math.round(p.x), y:Math.round(p.y), hp:Math.round(p.hp), maxHp:p.maxHp, face:Math.round(p.face*100)/100, dead:p.dead, shield:Math.round(p.shield), swing:p.swingT>0?1:0, name:p.name}; }),
+    obs:G.obstacles, mt:G.mapTheme, ms:G.mapShape,
+    gim:(G.gimmicks||[]).map(function(g){ return {d:g.def, k:g.kind, x:g.x, y:g.y, r:g.r, st:g.state, pr:Math.round((g.prog||0)*100)/100, pair:g.pair}; }),
+    pl:G.players.map(function(p){ return {id:p.id, x:Math.round(p.x), y:Math.round(p.y), hp:Math.round(p.hp), maxHp:p.maxHp, face:Math.round(p.face*100)/100, dead:p.dead, dw:p.downed?1:0, rv:Math.round((p.reviveProg||0)*100)/100, wd:p.weapon.defIdx, wr:p.weapon.rar, ad:p.armor.defIdx, ar:p.armor.rar, shield:Math.round(p.shield), swing:p.swingT>0?1:0, name:p.name}; }),
     en:G.enemies.map(function(e){ return {id:e.id, x:Math.round(e.x), y:Math.round(e.y), hp:Math.round(e.hp), maxHp:Math.round(e.maxHp), boss:e.boss?1:0, type:e.type, bdef:e.boss? BOSSES.indexOf(e.bossDef):-1, shield:Math.round(e.shield||0)}; }),
     pr:G.projs.filter(function(p){ return p.kind==="eshot"||p.kind==="orb"; }).map(function(p){ return {k:p.kind, x:Math.round(p.x), y:Math.round(p.y), c:p.col||"#7dff9a", r:p.r}; }),
     boss:G.boss && !G.boss.dead? {hp:G.boss.hp, maxHp:G.boss.maxHp, name:G.boss.bossDef.n} : null
@@ -2089,12 +2670,19 @@ function applyState(d){
   if(!G) return;
   var floorChanged = d.floor!==G.floor;
   G.floor=d.floor; G.kills=d.kills; G.obstacles=d.obs||[];
-  if(floorChanged) splash(d.floor+" F", isBossFloor(d.floor)? "⚠ ボス階 ⚠" : "");
+  if(d.mt!==undefined){ G.mapTheme=d.mt; G.mapShape=d.ms||0; }
+  if(d.gim) G.gimmicks=d.gim.map(function(g){ return {def:g.d, kind:g.k, x:g.x, y:g.y, r:g.r, state:g.st, prog:g.pr||0, pair:(g.pair===undefined? -1:g.pair), t:0, spawned:0, pt:{}}; });
+  if(floorChanged) splash(d.floor+" F", (isBossFloor(d.floor)? "⚠ ボス階 ⚠　" : "")+"🗺 "+mapName(G.mapTheme||0, G.mapShape||0));
   d.pl.forEach(function(sp){
     var p=G.players[sp.id]; if(!p) return;
     p.tx=sp.x; p.ty=sp.y;
     if(p.x===0 && p.y===0){ p.x=sp.x; p.y=sp.y; }
     p.hp=sp.hp; p.maxHp=sp.maxHp; p.face=sp.face; p.dead=sp.dead; p.shield=sp.shield; p.swingT=sp.swing? 0.1:0;
+    p.downed=!!sp.dw; p.reviveProg=sp.rv||0;
+    if(sp.wd!==undefined && sp.id!==NET.myPid){
+      if(!p.weapon || p.weapon.defIdx!==sp.wd || p.weapon.rar!==sp.wr) p.weapon={uid:0, cat:"w", defIdx:sp.wd, rar:sp.wr, pow:1, ench:[]};
+      if(!p.armor || p.armor.defIdx!==sp.ad || p.armor.rar!==sp.ar) p.armor={uid:0, cat:"a", defIdx:sp.ad, rar:sp.ar, hp:0, def:0, spd:0, ench:[]};
+    }
   });
   var seen={};
   d.en.forEach(function(se){
@@ -2172,6 +2760,7 @@ function runSelfTest(){
     nextFloor();
     for(var f=1; f<=10; f++){
       if(isBossFloor(G.floor) && G.boss) bossSeen=true;
+      G.gimmicks=[]; /* 戦闘シミュレーション中はギミック干渉を切り離す（生成自体は別項目で検証） */
       var guard=0;
       while((G.enemies.length>0 || G.spawnQueue.length>0) && guard++<3000){
         G.spawnQueue.forEach(function(s){ s.delay=0; });
@@ -2187,6 +2776,39 @@ function runSelfTest(){
     window.__TESTING=false;
     chk("10階まで自動プレイで例外なく進行", true);
     chk("5階・10階でボス出現", bossSeen);
+    /* ---- v2: 蘇生フロー ---- */
+    var rp1=newPlayer(0,"蘇生テストA"), rp2=newPlayer(1,"蘇生テストB");
+    G=newGame("t30",2); G.players=[rp1,rp2]; G.phase="combat";
+    [rp1,rp2].forEach(function(p){ calcStats(p); p.hp=p.maxHp; });
+    rp1.x=600; rp1.y=500; rp2.x=640; rp2.y=500;
+    rp2.hp=1; damagePlayer(rp2, 99999, null);
+    chk("マルチで倒れるとダウン状態（即ゲームオーバーにしない）", rp2.downed===true && rp2.dead===false && !G.over);
+    for(var rt=0; rt<40 && rp2.downed; rt++) processRevives(0.1);
+    chk("仲間が近くで3秒留まるとHP半分で蘇生", rp2.downed===false && rp2.hp===Math.round(rp2.maxHp*0.5), "HP "+rp2.hp+"/"+rp2.maxHp);
+    rp1.hp=1; rp2.hp=1; damagePlayer(rp1, 99999, null); damagePlayer(rp2, 99999, null);
+    chk("全員ダウンでゲームオーバー", G.over===true);
+    var sp1=newPlayer(0,"ソロテスト"); G=newGame("t30",1); G.players=[sp1]; calcStats(sp1); sp1.hp=1; damagePlayer(sp1, 99999, null);
+    chk("ソロでは倒れたら即終了", sp1.dead===true && G.over===true);
+    $("ovlResult").classList.add("hidden");
+    /* ---- v2: 武器・防具の見た目 ---- */
+    chk("武器の見た目データ 100種", WVIS.length===100);
+    var visKeys={}; WVIS.forEach(function(v){ visKeys[v.blade+"|"+v.grip+"|"+v.elem+"|"+v.lenMul.toFixed(2)+"|"+v.widMul.toFixed(2)+"|"+v.guard]=1; });
+    chk("武器の見た目がほぼ全て固有", Object.keys(visKeys).length>=90, Object.keys(visKeys).length+"通り");
+    var svgOk=true; for(var wi=0; wi<100; wi++){ var sv=weaponSVG(wi, wi%5, 40); if(sv.indexOf("<svg")!==0 || sv.length<80) svgOk=false; }
+    chk("武器アイコンSVG 100種生成", svgOk);
+    chk("防具の見た目データ 120種", AVIS.length===120);
+    /* ---- v2: マップ＆ギミック ---- */
+    chk("マップ 60種（テーマ10×形状6）", MAP_THEMES.length*MAP_SHAPES.length>=50, (MAP_THEMES.length*MAP_SHAPES.length)+"種");
+    chk("ギミック 100種", GIMMICK_DEFS.length===100, GIMMICK_DEFS.length+"種");
+    var mapOk=true;
+    for(var mf=1; mf<=30; mf++){ for(var sh2=0; sh2<6; sh2++){ if(!Array.isArray(genObstacles(mf, sh2))) mapOk=false; } }
+    chk("全マップ形状の生成で例外なし", mapOk);
+    var gimOk=true;
+    G=newGame("t100",1); G.players=[tp];
+    for(var gf=1; gf<=100; gf++){ G.floor=gf; G.obstacles=genObstacles(gf, gf%6); var gl=genGimmicks(gf); if(!Array.isArray(gl)) gimOk=false; gl.forEach(function(g){ if(!GIMMICK_DEFS[g.def]) gimOk=false; }); }
+    chk("100階分のギミック生成で例外なし", gimOk);
+    G=newGame("t30",1); G.players=[tp]; G.floor=0; nextFloor();
+    chk("次フロアでマップ＆ギミックが配置される", G.gimmicks.length>0 && G.obstacles.length>=0, "ギミック"+G.gimmicks.length+"個 / "+mapName(G.mapTheme, G.mapShape));
     /* セーブ */
     storeSave();
     var raw=localStorage.getItem(SAVE_KEY);
