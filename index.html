@@ -1,0 +1,2210 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>SPECTOST dungeon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#0b0d17; --panel:#181c33; --panel2:#1f2442; --line:#333a63;
+  --ink:#ece9dc; --dim:#9aa3c7; --gold:#e8b64c; --gold2:#ffdf8a;
+  --r0:#aeb9c9; --r1:#3ddc84; --r2:#c07df0; --r3:#ffb02e; --r4:#ff3b6b;
+  --good:#3ddc84; --bad:#ff6b6b;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",sans-serif;overflow:hidden;height:100%;}
+button{font-family:inherit;cursor:pointer;min-height:44px;}
+.hidden{display:none !important;}
+#verBanner{position:fixed;top:calc(6px + env(safe-area-inset-top));right:8px;z-index:200;background:rgba(0,0,0,.65);border:1px solid var(--gold);color:var(--gold2);font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;pointer-events:none;}
+#errBox{position:fixed;left:8px;bottom:8px;z-index:300;background:rgba(91,17,32,.93);color:#ffd7dd;font-size:11px;padding:6px 10px;border-radius:8px;max-width:80vw;display:none;white-space:pre-wrap;}
+.screen{position:fixed;inset:0;overflow-y:auto;}
+#scr-title{background:radial-gradient(120% 90% at 50% 0%, #232a52 0%, #12152a 45%, #0b0d17 100%);padding:26px 16px 40px;}
+.logoWrap{text-align:center;margin-top:4vh;}
+.logoSub{color:var(--gold);letter-spacing:.55em;font-size:12px;font-weight:700;text-indent:.55em;}
+.logo{font-family:"Cinzel",serif;font-weight:900;font-size:clamp(38px,9vw,76px);line-height:1.02;color:var(--gold2);text-shadow:0 0 22px rgba(232,182,76,.35),0 3px 0 #6d4c12,0 6px 18px #000;letter-spacing:.04em;margin:6px 0 2px;}
+.logo span{color:#f4f1e6;}
+.logoJp{font-weight:900;font-size:clamp(14px,3.4vw,20px);color:var(--ink);letter-spacing:.3em;text-indent:.3em;}
+.logoTag{color:var(--dim);font-size:13px;margin-top:10px;line-height:1.8;}
+.towerArt{font-size:30px;letter-spacing:.4em;text-align:center;margin:8px 0 0;}
+.panel{max-width:760px;margin:16px auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;}
+.panel h2{margin:0 0 10px;font-size:16px;color:var(--gold2);letter-spacing:.08em;}
+.modeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.modeCard{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;color:var(--ink);min-height:96px;}
+.modeCard .mf{font-family:"Cinzel",serif;font-size:26px;font-weight:900;color:#fff;}
+.modeCard .mn{font-weight:900;font-size:14px;margin-top:2px;}
+.modeCard .md{font-size:11px;color:var(--dim);margin-top:4px;line-height:1.5;}
+.modeCard.sel{border-color:var(--gold);background:#2a2f55;box-shadow:0 0 0 2px rgba(232,182,76,.25),0 0 18px rgba(232,182,76,.2);}
+.modeCard.hard .mf{color:var(--r4);}
+.btnRow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px;}
+.btn{background:linear-gradient(180deg,#2c3260,#20244a);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 18px;font-weight:900;font-size:15px;min-width:130px;}
+.btn:active{transform:translateY(1px);}
+.btn.gold{background:linear-gradient(180deg,#8a6420,#6d4c12);border-color:var(--gold);color:#fff7dd;font-size:17px;min-width:190px;box-shadow:0 0 16px rgba(232,182,76,.2);}
+.btn.small{min-width:0;font-size:13px;padding:8px 12px;}
+.btn:disabled{opacity:.45;cursor:default;}
+input.codeIn{background:#0d1024;border:1px solid var(--line);color:#fff;border-radius:10px;font-size:20px;font-weight:900;letter-spacing:.3em;text-align:center;width:150px;padding:10px 4px;text-transform:uppercase;min-height:44px;}
+.recLine{font-size:12.5px;color:var(--dim);line-height:1.9;}
+.recLine b{color:var(--ink);}
+#lobbyCode{font-family:"Cinzel",serif;font-size:34px;font-weight:900;letter-spacing:.35em;color:var(--gold2);text-align:center;}
+#peerList{font-size:13px;line-height:1.8;color:var(--ink);}
+#netLog{background:#0a0c1c;border:1px solid var(--line);border-radius:8px;font-size:11px;color:#8fd0a0;height:86px;overflow-y:auto;padding:6px 8px;white-space:pre-wrap;margin-top:8px;}
+.footNote{text-align:center;color:var(--dim);font-size:11.5px;margin:14px auto;max-width:760px;line-height:1.7;}
+</style>
+</head>
+<body>
+<style>
+#scr-game{background:#07080f;}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
+#hud{position:absolute;top:0;left:0;right:0;padding:calc(6px + env(safe-area-inset-top)) 10px 0;pointer-events:none;z-index:5;}
+.hudTop{display:flex;gap:8px;align-items:flex-start;padding-right:102px;}
+.chip{background:rgba(13,16,36,.8);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:12.5px;font-weight:700;}
+.chip b{color:var(--gold2);}
+#floorChip{font-family:"Cinzel",serif;font-size:16px;}
+#hpWrap{flex:1;max-width:430px;}
+#hpBarBg{background:rgba(0,0,0,.6);border:1px solid var(--line);border-radius:999px;height:18px;overflow:hidden;position:relative;}
+#hpBar{height:100%;background:linear-gradient(90deg,#e5484d,#ff7a5c);width:100%;transition:width .15s;}
+#hpText{position:absolute;inset:0;text-align:center;font-size:11.5px;font-weight:900;line-height:18px;text-shadow:0 1px 2px #000;}
+#gearLine{margin-top:4px;font-size:11.5px;color:var(--dim);display:flex;gap:6px;flex-wrap:wrap;}
+#gearLine .gchip{background:rgba(13,16,36,.72);border-radius:6px;padding:2px 7px;border:1px solid rgba(255,255,255,.11);}
+#bossWrap{margin:8px auto 0;max-width:560px;display:none;}
+#bossName{text-align:center;font-weight:900;font-size:14px;color:#ffb3c2;text-shadow:0 2px 6px #000;letter-spacing:.06em;}
+#bossBarBg{background:rgba(0,0,0,.65);border:1px solid rgba(255,59,107,.53);border-radius:999px;height:13px;overflow:hidden;}
+#bossBar{height:100%;background:linear-gradient(90deg,#ff3b6b,#ff8a5c);width:100%;}
+#partyLine{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;}
+.pchip{background:rgba(13,16,36,.72);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:11px;}
+.pchip .pbar{display:inline-block;width:56px;height:7px;background:#000;border-radius:99px;vertical-align:middle;margin-left:5px;overflow:hidden;}
+.pchip .pbar i{display:block;height:100%;background:#3ddc84;}
+#hudBtns{position:absolute;top:calc(46px + env(safe-area-inset-top));right:8px;display:flex;flex-direction:column;gap:8px;z-index:6;}
+.hbtn{width:46px;height:46px;border-radius:12px;background:rgba(13,16,36,.8);border:1px solid var(--line);color:var(--ink);font-size:19px;padding:0;min-height:46px;}
+#touchUI{position:absolute;inset:0;pointer-events:none;z-index:7;}
+#stickBase{position:absolute;left:26px;bottom:calc(30px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.18);pointer-events:auto;touch-action:none;}
+#stickKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.19);border:2px solid rgba(255,255,255,.33);transform:translate(-50%,-50%);}
+.actBtns{position:absolute;right:18px;bottom:calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,64px);gap:12px;pointer-events:auto;}
+.abtn{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.23);background:rgba(20,24,51,.8);color:#fff;font-weight:900;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;min-height:64px;position:relative;}
+.abtn .ic{font-size:22px;line-height:1;}
+.abtn.atk{width:76px;height:76px;background:rgba(92,31,42,.8);border-color:rgba(255,154,122,.53);font-size:13px;}
+.abtn:active{filter:brightness(1.5);}
+.abtn .cdov{position:absolute;inset:0;border-radius:50%;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;font-size:16px;}
+#rotateHint{position:fixed;top:20%;left:50%;transform:translateX(-50%);width:min(92vw,430px);z-index:150;background:rgba(11,13,23,.9);border:1px solid var(--line);border-radius:14px;display:none;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:900;font-size:15px;line-height:1.9;pointer-events:none;}
+@media (orientation:portrait) and (max-width:700px){ body.playing #rotateHint{display:flex;} }
+.ovl{position:fixed;inset:0;z-index:100;background:rgba(5,6,13,.93);overflow-y:auto;padding:18px 12px 34px;}
+.ovlCard{max-width:820px;margin:0 auto;}
+.ovl h2{color:var(--gold2);margin:4px 0 4px;font-size:21px;letter-spacing:.05em;}
+.ovl .sub{color:var(--dim);font-size:13px;margin-bottom:12px;line-height:1.7;}
+.choiceGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+@media (max-width:640px){.choiceGrid{grid-template-columns:1fr;}}
+.itemCard{border-radius:14px;padding:13px;border:2px solid var(--r0);background:var(--panel);color:var(--ink);text-align:left;width:100%;position:relative;}
+.itemCard .kind{font-size:11px;font-weight:900;letter-spacing:.15em;opacity:.85;}
+.itemCard .nm{font-weight:900;font-size:16.5px;margin:3px 0;line-height:1.35;}
+.itemCard .rar{font-size:11.5px;font-weight:900;}
+.itemCard .stats{font-size:12.5px;line-height:1.75;margin-top:6px;color:#d8dcf0;}
+.itemCard .stats .up{color:var(--good);} .itemCard .stats .dn{color:var(--bad);}
+.itemCard .ench{font-size:11.5px;color:#ffd98a;line-height:1.6;}
+.itemCard .dsc{font-size:11.5px;color:var(--dim);line-height:1.55;margin-top:5px;}
+.itemCard .vs{font-size:11px;color:var(--dim);border-top:1px dashed rgba(255,255,255,.16);margin-top:7px;padding-top:6px;line-height:1.6;}
+.rar-0{border-color:var(--r0);} .rar-1{border-color:var(--r1);box-shadow:0 0 10px rgba(61,220,132,.2);}
+.rar-2{border-color:var(--r2);box-shadow:0 0 14px rgba(192,125,240,.27);}
+.rar-3{border-color:var(--r3);box-shadow:0 0 18px rgba(255,176,46,.33);}
+.rar-4{border-color:var(--r4);box-shadow:0 0 24px rgba(255,59,107,.53);animation:rq 1.1s ease-in-out infinite alternate;}
+@keyframes rq{from{box-shadow:0 0 14px rgba(255,59,107,.4);}to{box-shadow:0 0 30px rgba(255,59,107,.8);}}
+.rc-0{color:var(--r0);} .rc-1{color:var(--r1);} .rc-2{color:var(--r2);} .rc-3{color:var(--r3);} .rc-4{color:var(--r4);}
+.bigBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px;}
+.dexTabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.dtab{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:900;font-size:13px;min-height:40px;}
+.dtab.sel{border-color:var(--gold);color:var(--gold2);}
+.dexGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;}
+.dexCell{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:9px;font-size:11.5px;line-height:1.55;min-height:86px;}
+.dexCell .nm{font-weight:900;font-size:12.5px;}
+.dexCell.lock{opacity:.45;}
+.dexCell .st{color:#c6cbe4;}
+.dexCell .ds{color:var(--dim);font-size:11px;}
+.howBody{font-size:13.5px;line-height:1.95;color:#d8dcf0;}
+.howBody b{color:var(--gold2);}
+table.wt{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0;}
+table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:left;}
+.resultBig{font-family:"Cinzel",serif;font-size:40px;text-align:center;color:var(--gold2);margin:12px 0 2px;}
+.resultStats{text-align:center;font-size:15px;line-height:2.1;}
+#toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:180;background:rgba(13,16,36,.93);border:1px solid var(--gold);color:#fff;padding:10px 18px;border-radius:12px;font-weight:900;font-size:15px;display:none;max-width:92vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.8);}
+#floorSplash{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;pointer-events:none;text-align:center;}
+#floorSplash .in{font-family:"Cinzel",serif;font-weight:900;font-size:clamp(30px,7vw,54px);color:#fff;text-shadow:0 0 24px #e8b64c,0 4px 0 #000;letter-spacing:.08em;}
+#floorSplash .sub2{font-size:15px;color:var(--gold2);font-weight:900;margin-top:6px;letter-spacing:.2em;}
+.enchRow{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;}
+.enchRow .ttl{font-weight:900;font-size:15px;}
+.enchRow .one{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed rgba(255,255,255,.13);font-size:13px;}
+</style>
+<div id="verBanner">バージョン 1</div>
+<div id="errBox"></div>
+<div id="toast"></div>
+<div id="floorSplash"><div><div class="in" id="splashMain">1 F</div><div class="sub2" id="splashSub"></div></div></div>
+<div id="rotateHint"><div>📱 横画面がおすすめ！<br/>スマホを横向きにすると<br/>スティックとボタンが押しやすくなるよ<br/><span style="font-size:12px;color:var(--dim)">（このまま縦でも遊べます）</span></div></div>
+
+<!-- ================= TITLE ================= -->
+<section id="scr-title" class="screen">
+  <div class="logoWrap">
+    <div class="towerArt">🗼 ⚔️ 🏰</div>
+    <div class="logoSub">SPECTOST</div>
+    <h1 class="logo">SPECTOST<br/><span>dungeon</span></h1>
+    <div class="logoJp">スペクトスト・ダンジョン</div>
+    <p class="logoTag">素手同然で塔に挑み、拾った装備とエンチャントでビルドを組み上げて登り切れ。<br/>死んだら最初から。――登塔ローグライクアクション</p>
+  </div>
+
+  <div class="panel">
+    <h2>🏰 登るタワーを選ぶ</h2>
+    <div class="modeGrid" id="modeGrid">
+      <button class="modeCard sel" data-mode="t30"><div class="mf">30F</div><div class="mn">タワー 30階</div><div class="md">入門の塔。まずここを制覇しよう</div></button>
+      <button class="modeCard" data-mode="t60"><div class="mf">60F</div><div class="mn">タワー 60階</div><div class="md">本気の登塔。強敵ボスが次々に立ちはだかる</div></button>
+      <button class="modeCard hard" data-mode="t100"><div class="mf">100F</div><div class="mn">ハードモード</div><div class="md">敵は凶悪、でもレア報酬が出やすい煉獄</div></button>
+    </div>
+    <div class="recLine" id="recLine" style="margin-top:10px;"></div>
+    <div class="btnRow">
+      <button class="btn gold" id="btnSolo">⚔️ ソロで登る</button>
+      <button class="btn" id="btnDex">📖 図鑑</button>
+      <button class="btn" id="btnHow">❓ 遊び方</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>🌐 オンライン協力（最大4人）</h2>
+    <div style="font-size:13px;color:var(--dim);line-height:1.8;">ホストが部屋を作り、4文字コードを仲間に送るだけ。人数が増えるほど敵は強く・多くなる。バージョンが違うと遊べないので全員「バージョン 1」で。</div>
+    <div class="btnRow">
+      <button class="btn" id="btnHost">🏠 部屋を作る（ホスト）</button>
+      <input class="codeIn" id="joinCode" maxlength="4" placeholder="CODE" />
+      <button class="btn" id="btnJoin">🚪 部屋に入る</button>
+    </div>
+    <div id="lobbyBox" class="hidden">
+      <div style="text-align:center;font-size:12px;color:var(--dim);margin-top:12px;">部屋コード（仲間に伝えてね）</div>
+      <div id="lobbyCode">----</div>
+      <div id="peerList"></div>
+      <div class="btnRow">
+        <button class="btn gold" id="btnStartOnline" disabled>⚔️ このメンバーで登塔開始</button>
+        <button class="btn small" id="btnResend">🔄 状態を再送</button>
+        <button class="btn small" id="btnLeaveNet">🚪 部屋を出る</button>
+      </div>
+      <div id="netLog"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>🧪 動作チェック</h2>
+    <div style="font-size:12.5px;color:var(--dim);line-height:1.8;">コンテンツ数・報酬生成・エンチャント・ボス階・セーブ保存を自動で検証します。</div>
+    <div class="btnRow"><button class="btn small" id="btnTest">▶ 自己テストを実行</button></div>
+    <div id="testOut" style="font-size:12px;line-height:1.8;margin-top:8px;white-space:pre-wrap;"></div>
+  </div>
+  <p class="footNote">武器100種／防具120種／アーティファクト40種／ザコ60種／ボス15種／エンチャント34種を収録。<br/>記録と図鑑はこの端末に保存されます。</p>
+</section>
+
+<!-- ================= GAME ================= -->
+<section id="scr-game" class="screen hidden">
+  <canvas id="cv"></canvas>
+  <div id="hud">
+    <div class="hudTop">
+      <div class="chip" id="floorChip">1 F</div>
+      <div id="hpWrap">
+        <div id="hpBarBg"><div id="hpBar"></div><div id="hpText">100 / 100</div></div>
+        <div id="gearLine"></div>
+      </div>
+      <div class="chip">💜 EP <b id="epChip">0</b></div>
+      <div class="chip">💀 <b id="killChip">0</b></div>
+    </div>
+    <div id="bossWrap"><div id="bossName"></div><div id="bossBarBg"><div id="bossBar"></div></div></div>
+    <div id="partyLine"></div>
+  </div>
+  <div id="hudBtns">
+    <button class="hbtn" id="btnEnchHud" title="エンチャント">✨</button>
+    <button class="hbtn" id="btnQuit" title="タイトルへ">🏠</button>
+  </div>
+  <div id="touchUI">
+    <div id="stickBase"><div id="stickKnob"></div></div>
+    <div class="actBtns">
+      <button class="abtn" id="btnArt"><span class="ic">🔮</span>アーティ<span class="cdov" id="cdArt"></span></button>
+      <button class="abtn atk" id="btnAtk"><span class="ic">⚔️</span>攻撃</button>
+      <button class="abtn" id="btnPot"><span class="ic">🧪</span>薬<span class="cdov" id="cdPot"></span></button>
+      <button class="abtn" id="btnRoll"><span class="ic">🌀</span>回避</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REWARD ================= -->
+<div id="ovlReward" class="ovl hidden"><div class="ovlCard">
+  <h2 id="rewardTitle">🎁 フロアクリア！ 報酬を選ぼう</h2>
+  <div class="sub" id="rewardSub">3つの中から1つ選ぶと次の階へ進みます。エンチャントポイント（💜EP）が貯まっていれば、装備の付け替え・強化もできます。</div>
+  <div class="choiceGrid" id="choiceGrid"></div>
+  <div class="bigBtns">
+    <button class="btn" id="btnOpenEnch">✨ エンチャント工房（💜 <span id="epNow">0</span>）</button>
+    <button class="btn" id="btnSkipReward">⏭ 報酬なしで次へ（HP小回復）</button>
+  </div>
+</div></div>
+
+<!-- ================= ENCHANT ================= -->
+<div id="ovlEnch" class="ovl hidden"><div class="ovlCard">
+  <h2>✨ エンチャント工房</h2>
+  <div class="sub">所持エンチャントポイント：💜 <b id="enchEp" style="color:var(--gold2)">0</b> EP（フロアクリアで+1、ボス撃破で+3）<br/>新しいエンチャント付与＝3EP／強化（最大Lv3）＝2EP。1つの装備に最大3つまで。</div>
+  <div id="enchBody"></div>
+  <div class="bigBtns"><button class="btn gold" id="btnCloseEnch">✔ 閉じる</button></div>
+</div></div>
+
+<!-- ================= DEX ================= -->
+<div id="ovlDex" class="ovl hidden"><div class="ovlCard">
+  <h2>📖 図鑑</h2>
+  <div class="bigBtns" style="justify-content:flex-end;margin:0 0 10px;"><button class="btn small" id="btnCloseDexTop">✖ 閉じる</button></div>
+  <div class="sub" id="dexProg"></div>
+  <div class="dexTabs" id="dexTabs"></div>
+  <div class="dexGrid" id="dexGrid"></div>
+  <div class="bigBtns"><button class="btn gold" id="btnCloseDex">✔ 閉じる</button></div>
+</div></div>
+
+<!-- ================= HOWTO ================= -->
+<div id="ovlHow" class="ovl hidden"><div class="ovlCard">
+  <h2>❓ 遊び方</h2>
+  <div class="howBody">
+    <p><b>目的：</b>塔を登り切ること。初期装備でスタートし、1階クリアごとに<b>3択の報酬</b>で装備を更新。5階ごとに<b>ボス</b>が待つ。HPが0になると登塔失敗（記録は残る）。</p>
+    <p><b>スマホ操作：</b>左のスティックで移動／右のボタンで <b>⚔️攻撃</b>・<b>🌀回避ロール</b>（無敵時間あり）・<b>🔮アーティファクト</b>・<b>🧪ポーション</b>（回復、クールダウンあり）。</p>
+    <p><b>PC操作：</b>WASD／矢印で移動、マウスで狙ってクリック or Jで攻撃、Space／Shiftで回避、Kでアーティファクト、Lでポーション。</p>
+    <p><b>レアリティ：</b><span class="rc-0">コモン</span> ＜ <span class="rc-1">アンコモン</span> ＜ <span class="rc-2">エピック</span> ＜ <span class="rc-3">レジェンド</span> ＜ <span class="rc-4">レクイエム</span>。高いほど基礎性能が高く、エンチャント枠も多い。上の階・ハードモードほど出やすい。</p>
+    <p><b>エンチャント：</b>炎・雷・毒・吸血・爆発・会心など34種、Lv1〜3。報酬や工房（💜EP消費）で付け替え・強化できる。</p>
+    <p><b>オンライン：</b>ホストが部屋を作り4文字コードを共有（最大4人）。人数が増えると敵のHP・攻撃・数が増える。全員で同じ塔を登り、報酬は各自が選ぶ。誰かが倒れても、フロアをクリアすれば次の階で復活する。</p>
+    <table class="wt"><tr><th>武器タイプ</th><th>特徴</th></tr>
+    <tr><td>剣</td><td>標準。速さ・範囲・威力のバランス型</td></tr>
+    <tr><td>双剣</td><td>超高速の手数勝負。1発は軽い</td></tr>
+    <tr><td>ダガー</td><td>最速クラス＆会心率が高い暗殺向き</td></tr>
+    <tr><td>斧</td><td>広い弧で薙ぐ中量級</td></tr>
+    <tr><td>メイス</td><td>重い一撃と強いノックバック</td></tr>
+    <tr><td>ハンマー</td><td>最遅・最大火力。着弾で衝撃波</td></tr>
+    <tr><td>鎖</td><td>最長リーチ。敵を引き寄せる</td></tr>
+    <tr><td>鎌</td><td>ほぼ全方位を薙ぐ大回転</td></tr>
+    <tr><td>大剣</td><td>長いリーチと大火力の重量級</td></tr>
+    <tr><td>ナイフ</td><td>連打速度No.1。会心も出やすい</td></tr></table>
+  </div>
+  <div class="bigBtns"><button class="btn gold" id="btnCloseHow">✔ 閉じる</button></div>
+</div></div>
+
+<!-- ================= RESULT ================= -->
+<div id="ovlResult" class="ovl hidden"><div class="ovlCard">
+  <div class="resultBig" id="resultTitle">GAME OVER</div>
+  <div class="sub" style="text-align:center" id="resultSub"></div>
+  <div class="resultStats" id="resultStats"></div>
+  <div class="bigBtns">
+    <button class="btn gold" id="btnRetry">⚔️ もう一度登る</button>
+    <button class="btn" id="btnToTitle">🏠 タイトルへ</button>
+  </div>
+</div></div>
+
+<script>
+"use strict";
+/* ============================================================
+   SPECTOST dungeon  バージョン 1
+   ============================================================ */
+window.addEventListener("error", function(e){ var b=document.getElementById("errBox"); if(b){ b.style.display="block"; b.textContent="⚠ エラー: "+(e.message||e.type); } });
+function $(id){ return document.getElementById(id); }
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function rnd(a,b){ return a+Math.random()*(b-a); }
+function irnd(a,b){ return Math.floor(rnd(a,b+1)); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function dist2(ax,ay,bx,by){ var dx=ax-bx, dy=ay-by; return dx*dx+dy*dy; }
+function angDiff(a,b){ var d=a-b; while(d>Math.PI)d-=Math.PI*2; while(d<-Math.PI)d+=Math.PI*2; return d; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+var toastTimer=null;
+function toast(msg, ms){ var t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.style.display="none"; }, ms||2200); }
+
+/* ---------------- save ---------------- */
+var SAVE_KEY="spectost_dungeon_v1";
+var SAVE=null;
+function defaultSave(){ return { records:{}, dex:{w:{},a:{},f:{},e:{},b:{}}, totalKills:0, runs:0 }; }
+function loadSave(){ try{ var s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s && s.records && s.dex) SAVE=s; else SAVE=defaultSave(); }catch(e){ SAVE=defaultSave(); } }
+function storeSave(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); }catch(e){} }
+loadSave();
+function dexUnlock(cat, idx){ if(!SAVE.dex[cat][idx]){ SAVE.dex[cat][idx]=1; storeSave(); } }
+
+/* ---------------- rarity ---------------- */
+var RAR_NAME=["コモン","アンコモン","エピック","レジェンド","レクイエム"];
+var RAR_MUL=[1, 1.35, 1.8, 2.5, 3.6];
+var RAR_ENCH=[1, 1, 2, 2, 3]; /* 付くエンチャント数 */
+/* ---------------- weapon types ---------------- */
+/* spd=秒間攻撃回数, range=リーチ, arc=扇の角度(rad), kb=ノックバック, crit=基礎会心% */
+var WTYPES=[
+ {n:"剣",   icon:"🗡️", spd:2.0, range:86,  arc:1.9, kb:120, crit:5,  pow:1.0},
+ {n:"双剣", icon:"⚔️", spd:3.4, range:74,  arc:1.6, kb:70,  crit:8,  pow:0.62},
+ {n:"ダガー",icon:"🔪", spd:3.8, range:62,  arc:1.2, kb:50,  crit:20, pow:0.55},
+ {n:"斧",   icon:"🪓", spd:1.6, range:82,  arc:2.4, kb:170, crit:5,  pow:1.25},
+ {n:"メイス",icon:"🔨", spd:1.4, range:76,  arc:1.7, kb:260, crit:5,  pow:1.35},
+ {n:"ハンマー",icon:"⚒️", spd:0.95,range:88,  arc:2.2, kb:320, crit:5,  pow:2.1},
+ {n:"鎖",   icon:"⛓️", spd:1.8, range:128, arc:0.9, kb:-90, crit:5,  pow:0.95},
+ {n:"鎌",   icon:"🌙", spd:1.7, range:96,  arc:3.6, kb:140, crit:8,  pow:1.15},
+ {n:"大剣", icon:"🗡️", spd:1.05,range:112, arc:2.1, kb:240, crit:5,  pow:1.9},
+ {n:"ナイフ",icon:"🔪", spd:4.4, range:58,  arc:1.1, kb:40,  crit:15, pow:0.48}
+];
+/* ---------------- weapons: 100 ---------------- */
+/* W(名前, 最低レアリティtier, 基礎パワー, 説明) type=グループ順 */
+var WEAPONS=[];
+function W(type, name, tier, pow, desc){ WEAPONS.push({n:name, t:type, tier:tier, p:pow, d:desc}); }
+/* 剣 */
+W(0,"なまくら剣",0,6,"よく切れない。気持ちで切る。"); W(0,"兵士のブレード",0,7,"量産品だが手入れは行き届いている。");
+W(0,"騎士の長剣",1,9,"騎士団の制式剣。誇りの重さ。"); W(0,"蒼玉の騎士剣",1,10,"刃に蒼い宝石が宿る気品ある剣。");
+W(0,"炎竜の牙剣",2,13,"炎竜の牙を削り出した灼熱の刃。"); W(0,"氷結の細剣フロストニードル",2,12,"触れる者を凍らせる針のごとき細剣。");
+W(0,"聖剣エクスカリオン",3,17,"選ばれし者にしか抜けないはずの聖剣。"); W(0,"魔剣グラム・レプリカ",3,18,"伝説の魔剣の複製。それでも人を斬るには十分すぎる。");
+W(0,"終末の黒剣アポカリプサー",4,24,"振るうたび世界の終わりが少し近づく。"); W(0,"天翔の聖剣セレスティア",4,23,"天界の騎士が落としたとされる白銀の聖剣。");
+/* 双剣 */
+W(1,"木刀二本セット",0,5,"道場の備品。意外と痛い。"); W(1,"疾風の双刃",0,6,"風のように舞う軽やかな双刃。");
+W(1,"燕の小太刀",1,8,"燕の返しを写した小太刀の二本組み。"); W(1,"影縫いの双牙",1,9,"影ごと敵を縫い止める双の牙。");
+W(1,"雷鳴双剣ライジン",2,11,"合わせ打つたび雷鳴が轟く。"); W(1,"紅蓮と蒼氷の双極剣",2,12,"炎と氷、正反対の二振りが一対をなす。");
+W(1,"蝶と蜂の舞踏剣",3,15,"蝶のように舞い蜂のように刺す。"); W(1,"黒翼の双剣ノワール",3,16,"黒い翼を模した鍔を持つ双剣。");
+W(1,"時裂きの双剣クロノリッパー",4,21,"斬撃が時間そのものを切り裂く。"); W(1,"双子星の終焉エクリプスツイン",4,22,"双子星の光と影を封じた終焉の双剣。");
+/* ダガー */
+W(2,"果物ナイフ",0,4,"皮むき専用だったはず。"); W(2,"盗賊のダガー",0,5,"闇市で一番売れている短剣。");
+W(2,"毒塗りの短剣",1,7,"刃に三種の毒を塗り込んである。"); W(2,"暗殺者の牙",1,8,"音もなく喉元に届く牙。");
+W(2,"夜桜の小刀",2,10,"散り際の桜のように儚く鋭い。"); W(2,"影喰いシャドウイーター",2,11,"影を喰らうほど刃が黒く染まる。");
+W(2,"血涙の刺客刃",3,13,"持ち主の涙と返り血で錆びない刃。"); W(2,"虚空の刺客ヴォイドスティング",3,14,"刺した傷口から虚空が覗く。");
+W(2,"死神の指先デスフィンガー",4,18,"死神が爪を一本置いていった。"); W(2,"運命断ちフェイトセヴァー",4,19,"運命の糸すら断ち切る短剣。");
+/* 斧 */
+W(3,"薪割り斧",0,8,"本業は薪割り。"); W(3,"戦士の手斧",0,9,"駆け出し戦士の相棒。");
+W(3,"処刑人の斧",1,12,"数多の首を見送ってきた重い刃。"); W(3,"雷鳴の戦斧",1,13,"振り下ろすたび稲妻が走る。");
+W(3,"巨人の断頭斧",2,17,"巨人の首を落とすために作られた。"); W(3,"紅の処刑斧ブラッディギロチン",2,18,"刃はいつも紅く湿っている。");
+W(3,"大地割りテラクラッシャー",3,23,"一撃で大地を割り砕く。"); W(3,"戦神の双頭斧",3,24,"戦神アレスの加護を受けた双頭斧。");
+W(3,"天空断ちヘヴンズフォール",4,31,"空さえも断ち落とす伝説の斧。"); W(3,"世界樹伐りユグドラシルエンド",4,32,"世界樹を伐り倒すためだけに鍛えられた。");
+/* メイス */
+W(4,"こん棒",0,8,"原始にして最強（当社比）。"); W(4,"鉄のモーニングスター",0,9,"朝の星の名を持つ鉄球の棍棒。");
+W(4,"聖騎士のメイス",1,12,"聖なる祈りが込められたメイス。"); W(4,"骨砕きのフレイル",1,13,"骨を砕くためだけに調整された鉄球。");
+W(4,"雷槌ミョルニル",2,17,"雷神の槌。その名に恥じない破壊力。"); W(4,"破城槌バトルラム",2,18,"城門すら打ち破る重量級メイス。");
+W(4,"審判の鉄槌ジャッジメント",3,23,"罪の重さの分だけ重くなる。"); W(4,"星屑のモーニングスター",3,24,"星屑を封じた鉄球が夜空のように瞬く。");
+W(4,"罪数えの槌ペナンス",4,30,"打つたびに罪が一つ数えられる。"); W(4,"天罰執行ディヴァインペイン",4,31,"天罰そのものを執行する聖槌。");
+/* ハンマー */
+W(5,"ピコピコハンマー",0,9,"音だけは一丁前。"); W(5,"鍛冶屋のハンマー",0,11,"千の剣を打った鍛冶屋の愛用品。");
+W(5,"戦鎚ウォーハンマー",1,15,"戦場の泥にまみれた実戦仕様。"); W(5,"大地の鉄槌",1,16,"大地の怒りを宿す鉄槌。");
+W(5,"溶岩のコアハンマー",2,21,"中心部で溶岩が今も燃え続けている。"); W(5,"巨神の金槌タイタンスマッシュ",2,22,"巨神の腕力なしには振るえない。");
+W(5,"終末の鐘打ち",3,28,"世界の終わりを告げる鐘を打つ槌。"); W(5,"重力崩しグラビトン",3,30,"重力そのものを歪める異常な質量。");
+W(5,"星砕きスターブレイカー",4,38,"星を砕いたという逸話を持つ。"); W(5,"創世の槌ジェネシスフォージ",4,40,"世界を鍛え直す創世の槌。");
+/* 鎖 */
+W(6,"ただの鎖",0,6,"ただの鎖。されど鎖。"); W(6,"鉄球の鎖分銅",0,7,"振り回すと結構危ない。");
+W(6,"拘束のチェーンメイス",1,9,"敵を縛り上げるための戦鎖。"); W(6,"蛇腹の戦鎖",1,10,"蛇のようにうねる鎖が絡みつく。");
+W(6,"雷鎖サンダーバインド",2,13,"電流を帯びた鎖が敵を痺れさせる。"); W(6,"魂縛の鎖ソウルチェイン",2,14,"魂まで縛り付けると噂される。");
+W(6,"地獄犬の鎖ケルベロス",3,18,"地獄の番犬を繋いでいた鎖。"); W(6,"因果の鎖カルマリンク",3,19,"因果応報を物理で示す鎖。");
+W(6,"空間縫いディメンションウィップ",4,24,"空間を縫い合わせるように伸びる。"); W(6,"神縛の天鎖グレイプニル・アブソリュート",4,26,"神をも縛った天鎖の絶対形態。");
+/* 鎌 */
+W(7,"草刈り鎌",0,7,"草も敵も刈る。"); W(7,"農夫の大鎌",0,8,"収穫祭の主役だった大鎌。");
+W(7,"死神の鎌",1,11,"魂を刈り取る死神の道具。"); W(7,"月影の戦鎌",1,12,"月影のように静かに首を刈る。");
+W(7,"魂刈りソウルリーパー",2,15,"刈った魂が刃に宿り続ける。"); W(7,"紅月の処刑鎌ブラッドムーン",2,16,"紅い月の夜にだけ力が増す。");
+W(7,"虚無の収穫者ヴォイドハーベスター",3,20,"虚無を収穫する異常な鎌。"); W(7,"断罪の円鎌ジャッジサークル",3,21,"円を描く斬撃が罪を裁く。");
+W(7,"冥府女王の鎌ヘルクイーン",4,27,"冥府の女王の玉座の脇に立つ鎌。"); W(7,"終焉の収穫ラグナロクサイズ",4,28,"終焉の日に全てを刈り尽くす。");
+/* 大剣 */
+W(8,"鉄の大剣",0,11,"重い。とにかく重い。"); W(8,"傭兵のグレートソード",0,12,"戦場を渡り歩いた傭兵の愛剣。");
+W(8,"竜骨の大剣",1,16,"竜の骨を削り出した大剣。"); W(8,"英雄の証クレイモア",1,17,"英雄だけが担ぐことを許された。");
+W(8,"黒鉄の断罪剣",2,22,"黒鉄の刃が罪を断つ。"); W(8,"覇王の大剣コンカラーズ",2,23,"覇王の覇気を纏う大剣。");
+W(8,"天地分けの大剣",3,29,"天と地を分けたという大剣。"); W(8,"龍殺しドラゴンベイン",3,30,"龍殺しの名は伊達ではない。");
+W(8,"神話の断片ミソロジー",4,38,"神話そのものの断片が剣になった。"); W(8,"天地開闢アークジェネシス",4,40,"天地開闢の一太刀を再現する。");
+/* ナイフ */
+W(9,"バターナイフ",0,3,"パン専用。でも刺さる。"); W(9,"投げナイフ",0,4,"投げても刺しても使える。");
+W(9,"料理人の出刃",1,6,"一流料理人の研ぎ澄まされた出刃。"); W(9,"闇市のククリ",1,7,"闇市で高値がつく曲刀。");
+W(9,"蝶のナイフバタフライ",2,9,"蝶のように翻る刃。"); W(9,"毒蛇の牙ヴァイパーファング",2,10,"毒蛇の牙を模した二重刃。");
+W(9,"静寂の暗殺サイレンス",3,12,"音を置き去りにする速さ。"); W(9,"血塗れの解体刀",3,13,"解体のプロが愛用する一本。");
+W(9,"影より速いシャドウラッシュ",4,16,"影が追いつく前に刺し終える。"); W(9,"一閃の極み",4,17,"一閃。それで終わり。");
+
+/* ---------------- armors: 120 ---------------- */
+/* A(名前, tier, HP, 防御, 移動速度+, 説明) */
+var ARMORS=[];
+function A(name, tier, hp, def, spd, desc){ ARMORS.push({n:name, tier:tier, hp:hp, def:def, spd:spd, d:desc}); }
+A("ボロ布の服",0,10,0,6,"ボロいが動きやすい。ほぼ気持ちの問題。");
+A("旅人の服",0,12,1,4,"長旅に耐える丈夫な布服。");
+A("革のベスト",0,14,2,3,"駆け出し冒険者の定番。");
+A("木の胸当て",0,13,3,0,"ないよりはマシ。たぶん。");
+A("布のローブ",0,11,1,5,"軽くて涼しい。防御はお察し。");
+A("傭兵の革鎧",1,20,4,3,"戦場帰りの傭兵が愛用した革鎧。");
+A("狩人のコート",1,19,3,6,"森を駆ける狩人の厚手コート。");
+A("兵士の鎖帷子",1,22,5,1,"標準支給の鎖帷子。");
+A("見習い騎士の鎧",1,24,6,0,"まだピカピカの見習いの鎧。");
+A("盗賊の影装束",1,18,3,8,"影に溶けるための黒装束。");
+A("鉄の胸甲",2,32,9,-2,"分厚い鉄板の安心感。");
+A("鋼のスケイルメイル",2,30,8,0,"鱗状の鋼片が斬撃を流す。");
+A("魔導士のローブ",2,26,5,5,"魔力を帯びた糸で織られたローブ。");
+A("疾風の軽鎧",2,27,6,9,"風を切るための流線型軽鎧。");
+A("重装歩兵の鎧",2,38,11,-4,"歩く要塞。遅いが硬い。");
+A("ドラゴンスケイル",3,44,13,-1,"竜の鱗を編んだ至高の鎧。");
+A("聖騎士の白銀鎧",3,46,14,-2,"聖なる白銀が悪を退ける。");
+A("影の暗殺者スーツ",3,36,8,12,"闇そのものを縫い合わせた装束。");
+A("魔王の黒鎧",3,50,15,-3,"魔王の威圧をそのまま鎧にした。");
+A("精霊の羽衣",3,38,9,10,"精霊の羽で織られた軽やかな衣。");
+A("天界の鎧セレスティアアーマー",4,62,19,-1,"天界の工房で鍛えられた白金の鎧。");
+A("終末の鎧アポカリプスプレート",4,70,21,-4,"終末の戦いに備える者の最終鎧。");
+A("虚空の外套ヴォイドマント",4,55,14,13,"虚空を纏い、存在ごと薄くなる。");
+A("創世のローブジェネシスクロス",4,58,16,8,"創世の糸で織られた神話のローブ。");
+A("不死鳥の羽鎧フェニックスメイル",4,66,18,4,"不死鳥の羽が炎と再生をもたらす。");
+A("Tシャツとジーパン",0,9,0,7,"私服。塔に登る格好ではない。");
+A("給食当番の白衣",0,10,1,5,"カレーの匂いがする。");
+A("作業着",0,13,2,2,"ポケットが多い。便利。");
+A("パジャマ",0,8,0,9,"寝間着。やる気だけはある。");
+A("雨合羽",0,11,1,4,"水は弾く。刃物は弾かない。");
+A("剣道着",1,17,3,6,"竹刀の打撃には強い。");
+A("プロテクター付きジャケット",1,21,5,2,"バイク乗りの味方。");
+A("探検家の服",1,20,4,4,"ポケットに夢と非常食。");
+A("忍者装束・練習用",1,18,3,8,"練習用でも静かに動ける。");
+A("衛兵の制服",1,23,6,0,"王宮衛兵の制服。威厳がある。");
+A("鍛冶屋のエプロン",2,28,7,1,"火花に強い厚手の革エプロン。");
+A("賞金稼ぎのコート",2,29,7,5,"傷跡だらけの長コート。");
+A("氷結のマント",2,27,6,4,"常に冷気を放つマント。冷房いらず。");
+A("炎熱の戦闘服",2,31,8,2,"炎の中でも燃え尽きない戦闘服。");
+A("雷鳴の道着",2,26,5,8,"帯電する糸で織られた道着。");
+A("古代の石鎧",3,52,16,-5,"石でできた鎧。重すぎる。");
+A("呪いの鎧",3,48,17,-2,"脱げない。だが硬い。覚悟の鎧。");
+A("月光のドレスアーマー",3,40,10,9,"月光を浴びて輝く優雅な鎧。");
+A("深海の鎧",3,45,14,0,"深海の圧力に耐える重厚な鎧。");
+A("毒沼の外套",3,39,9,7,"毒沼を泳いでも平気な外套。");
+A("星屑のローブスターダスト",4,56,15,10,"星屑を織り込んだ夢のようなローブ。");
+A("因果の鎧カルマプレート",4,64,20,-2,"受けた因果を力に変える鎧。");
+A("時間の外套クロノクローク",4,54,13,14,"時間の流れが少しだけ遅く感じる。");
+A("神々の黄昏ラグナロクアーマー",4,72,22,-3,"神々の黄昏を生き延びるための鎧。");
+A("無名の英雄の鎧",4,60,18,5,"名を残さなかった英雄の質素で完璧な鎧。");
+A("冒険者の服・改",1,22,4,5,"改良を重ねた冒険者の服。");
+A("斥候の軽装",1,18,3,9,"斥候のための最小限の装備。");
+A("司祭の法衣",1,21,4,3,"祈りの刺繍が施された法衣。");
+A("闘士の皮鎧",1,24,5,2,"闘技場の闘士が纏う皮鎧。");
+A("山岳兵の装備",1,20,4,6,"岩場でも滑らない山岳仕様。");
+A("砂漠の旅装",2,26,5,7,"砂と熱から身を守る旅装。");
+A("海賊船長のコート",2,28,6,5,"船長の威厳を示す深紅のコート。");
+A("錬金術師の白衣",2,25,5,4,"薬品に強い特殊な白衣。");
+A("執行人の黒衣",2,30,8,1,"執行人の無慈悲な黒衣。");
+A("森の精霊の衣",2,27,6,8,"森の精霊に祝福された衣。");
+A("鋼鉄の重鎧",3,54,17,-4,"鋼鉄の壁そのもの。");
+A("銀糸の鎖帷子",3,42,12,6,"銀糸で編まれた美しい鎖帷子。");
+A("暗黒騎士の鎧",3,49,15,-1,"暗黒騎士の魂を封じた鎧。");
+A("太陽の鎧ソルプレート",3,47,14,3,"太陽の光を反射して眩い鎧。");
+A("賢者のローブ",3,41,10,7,"賢者の知恵が染み込んだローブ。");
+A("覇王の戦装束",4,63,19,2,"覇王だけが纏うことを許された戦装束。");
+A("龍神の鱗鎧",4,68,20,-1,"龍神の鱗は二度と砕けない。");
+A("死神の黒マント",4,57,14,12,"死神のマント。背筋が凍る。");
+A("絶対防壁アイギスアーマー",4,74,23,-5,"絶対防壁の名を冠する最終防具。");
+A("始まりの布服",4,52,12,9,"全ての冒険の始まりに相応しい、不思議と完璧な布服。");
+A("村人の服",0,10,1,4,"どこにでもいる村人の服。");
+A("漁師の胴長",0,12,2,2,"防水は完璧。");
+A("大工の作業着",0,13,2,3,"腰道具がジャラジャラ鳴る。");
+A("宿屋のエプロン",0,11,1,5,"温かい食事の匂いが染み付いている。");
+A("学生服",0,9,1,6,"学ラン。塔の制服ではない。");
+A("騎士見習いの鎧",1,23,5,1,"先輩のお下がり。");
+A("弓兵の革鎧",1,19,4,6,"弓を引きやすい設計。");
+A("修道士の粗衣",1,18,3,5,"粗末だが清らかな衣。");
+A("傭兵団の統一鎧",1,22,5,2,"団の紋章が誇らしい。");
+A("呪術師の羽織",1,20,4,5,"呪符が縫い込まれた羽織。");
+A("重騎兵の鎧",2,36,10,-3,"騎兵の突撃に耐える鎧。");
+A("軽騎兵の鎧",2,29,7,6,"機動力を重視した騎兵鎧。");
+A("魔獣の毛皮コート",2,28,6,4,"魔獣の毛皮は驚くほど暖かい。");
+A("結晶の鎧クリスタルメイル",2,30,8,3,"結晶が光を屈折させる鎧。");
+A("黒曜の鎧",2,33,9,-1,"黒曜石の板を組んだ重厚な鎧。");
+A("鳳凰の羽衣",3,43,11,9,"鳳凰の羽は炎を退ける。");
+A("冥府の鎧",3,51,16,-2,"冥府の門番が纏う鎧。");
+A("蒼天の鎧",3,44,12,6,"蒼天を映す青の鎧。");
+A("紅蓮の鎧",3,48,14,1,"紅蓮の炎を纏う鎧。");
+A("雷帝の鎧",3,46,13,5,"雷帝の名を継ぐ者の鎧。");
+A("世界を継ぐ者の鎧",4,65,19,3,"世界の継承者の証。");
+A("永遠の守護者エターナルガード",4,71,21,-2,"永遠に塔を守り続ける者の鎧。");
+A("混沌の鎧カオスプレート",4,59,17,6,"混沌そのものを鍛え上げた鎧。予測不能。");
+A("秩序の鎧オーダープレート",4,67,20,0,"完璧な秩序で組まれた隙のない鎧。");
+A("夢幻の衣ムゲンクロス",4,53,13,11,"夢と現実の狭間に存在する衣。");
+A("ただの上着",0,10,0,5,"ただの上着。それ以上でも以下でもない。");
+A("毛布",0,9,0,3,"巻くと暖かい。防御力は心の問題。");
+A("段ボール鎧",0,12,2,1,"工作の時間に作った力作。");
+A("エプロン",0,10,1,4,"ポケットにレシピメモ。");
+A("ジャージ上下",0,11,1,7,"動きやすさだけは最強クラス。");
+A("給食当番の白衣・大盛",1,16,2,5,"大盛り対応。防御も少し大盛り。");
+A("郵便配達員の制服",0,12,2,5,"雨の日も雪の日も走る制服。");
+A("消防士の防火服",2,29,8,0,"炎には滅法強い防火服。");
+A("宇宙飛行士の船外服",3,45,13,2,"宇宙でも塔でも命を守る。");
+A("レーサーのツナギ",1,19,4,8,"速さに全てを捧げたツナギ。");
+A("警察官の防刃ベスト",2,27,7,2,"刃物から身を守るベスト。");
+A("山伏の装束",1,20,4,6,"山を駆ける修験者の装束。");
+A("巫女装束",1,18,3,6,"清めの力が宿る白と緋。");
+A("力士のまわし",0,14,2,4,"ほぼ布一枚。だが気迫が違う。");
+A("剣豪の道着",2,26,6,7,"剣豪が鍛錬に着た道着。汗と涙の味。");
+A("王宮魔導士のローブ",3,40,11,6,"王宮お抱え魔導士の正装ローブ。");
+A("大盗賊のマント",3,38,9,11,"大盗賊が夜を渡ったマント。");
+A("将軍の鎧",3,50,15,-2,"将軍の威厳と重厚さを備えた鎧。");
+A("皇帝の礼装鎧",4,61,18,1,"皇帝の礼装。実戦でも通用する。");
+A("星詠みの外套",2,25,6,6,"星の巡りを詠む者の外套。");
+A("墓守の黒衣",2,28,7,3,"墓守の静かな黒衣。");
+A("闘技場王者の鎧",3,47,14,2,"闘技場の王者だけが着た鎧。");
+A("旅芸人の衣装",0,11,1,6,"派手で目立つ。隠密性ゼロ。");
+A("伝説の村人の服",4,55,15,7,"ただの村人の服だったはずが、いつの間にか伝説になった。");
+A("塔登りの常連の服",2,27,6,5,"何十回も塔に挑んだ常連の、擦り切れて完璧な一着。");
+
+/* ---------------- artifacts: 40 (装備1枠・発動型) ---------------- */
+/* F(名前, tier, 効果kind, 威力, クールダウン秒, 説明) */
+var ARTS=[];
+function F(name, tier, kind, pow, cd, desc){ ARTS.push({n:name, tier:tier, kind:kind, p:pow, cd:cd, d:desc}); }
+F("回復のオーブ",0,"heal",30,18,"HPを30回復する素朴なオーブ。");
+F("ポーションの泉",0,"heal",45,24,"飲むたび湧き出す小さな泉。");
+F("生命の聖杯",3,"heal",120,30,"聖杯の雫が大きな傷を癒す。");
+F("不死鳥の心臓",4,"heal",220,45,"心臓の鼓動が持ち主を死の淵から引き戻す。");
+F("火薬樽のミニチュア",0,"bomb",40,12,"投げるとドカン。ミニでもドカン。");
+F("爆裂のオーブ",2,"bomb",95,14,"圧縮された爆発のオーブ。");
+F("終末の爆弾ドゥームスデイ",4,"bomb",260,26,"終末級の爆発。冗談ではない。");
+F("衝撃の角笛",1,"shock",35,10,"吹き鳴らすと衝撃波が敵を吹き飛ばす。");
+F("地震の太鼓",2,"shock",70,13,"叩けば大地が揺れ敵が倒れる。");
+F("雷神の太鼓ライジンドラム",4,"shock",150,20,"雷神の太鼓。鳴らすたび天が割れる。");
+F("稲妻の杖",1,"zap",50,9,"一番近い敵に稲妻を落とす。");
+F("サンダーストームの宝珠",3,"zap",130,13,"嵐を封じた宝珠。複数の敵に落雷。");
+F("天罰の指輪",4,"zap",210,16,"指差した先に天罰が落ちる。");
+F("疾風のブーツ",0,"haste",0,16,"しばらく移動と攻撃が速くなる。");
+F("韋駄天の羽根",2,"haste",0,18,"韋駄天の羽根。風より速く。");
+F("時の砂時計",3,"slowmo",0,30,"周囲の敵の時間だけを遅くする。");
+F("鉄壁のシールド",1,"shield",60,20,"ダメージを肩代わりする盾を張る。");
+F("聖なる結界",2,"shield",120,24,"聖なる光の結界。");
+F("絶対防壁アイギスの欠片",4,"shield",280,32,"絶対防壁の欠片が一時完全な守りを生む。");
+F("氷結のオーブ",1,"freeze",0,16,"周囲の敵を凍りつかせる。");
+F("極寒の心臓フロストハート",3,"freeze",0,22,"極寒の心臓。広範囲を凍結させる。");
+F("矢の雨の弓",1,"arrows",45,12,"空から矢の雨を降らせる。");
+F("天の矢アストラルアロー",3,"arrows",120,16,"星の矢が雨のように降り注ぐ。");
+F("引き寄せの磁石",0,"pull",0,11,"周囲の敵をグイッと引き寄せる。");
+F("重力の核グラビティコア",3,"pull",60,15,"重力の核。引き寄せと同時に潰す。");
+F("影分身の巻物",2,"decoy",0,24,"影分身が敵の注意を引きつける。");
+F("太陽の鏡",2,"blind",55,15,"眩い閃光で敵を怯ませダメージ。");
+F("吸血の牙",1,"drain",40,14,"敵の生命を吸って回復する。");
+F("魂の収穫鎌・小",3,"drain",110,18,"魂を収穫して糧にする小さな鎌。");
+F("大回復の鈴",2,"heal",80,22,"鈴の音が傷を癒す。");
+F("戦いの角笛・改",2,"buff",0,26,"しばらく攻撃力が大きく上がる。");
+F("英雄の旗",3,"buff",0,30,"旗を掲げると勇気が湧き上がる。");
+F("ただの鈴",0,"shock",15,8,"チリンと鳴る。気持ちの問題。");
+F("猫の鈴",0,"haste",0,14,"シャンシャン鳴る。なぜか足が速くなる。");
+F("ドラゴンの咆哮",3,"shock",120,18,"ドラゴンの咆哮を封じた玉。敵が竦む。");
+F("冥府の門・携帯用",4,"bomb",200,24,"冥府の門を少しだけ開く。色々出てくる。");
+F("星降りの杖",4,"arrows",200,20,"星そのものを降らせる杖。");
+F("混沌のサイコロ",2,"chaos",80,15,"何が起きるか分からない混沌の賽。");
+F("運命のサイコロ",4,"chaos",160,20,"運命を振り直す賽。出目は選べない。");
+F("始まりの鍵",4,"buff",0,36,"全ての始まりを開く鍵。力も開く。");
+
+/* ---------------- enchants: 34 (Lv1〜3) ---------------- */
+/* E(id, 名前, 対象 w/a, 説明, Lv毎の数値) 数値は%や固定値、実装側で解釈 */
+var ENCHS=[];
+function E(id, name, target, vals, desc){ ENCHS.push({id:id, n:name, t:target, v:vals, d:desc}); }
+/* 武器エンチャント 18 */
+E("w_fire","炎上",       "w",[8,16,26],"攻撃に炎が宿り、追加の炎ダメージを与える。");
+E("w_thunder","雷撃",    "w",[7,14,24],"攻撃時、確率で近くの敵に雷が連鎖する。");
+E("w_poison","猛毒",     "w",[3,6,10],"攻撃した敵を毒に侵し、継続ダメージを与える。");
+E("w_vamp","吸血",       "w",[4,8,13],"与えたダメージの一部をHPに変える。");
+E("w_boom","爆発",       "w",[6,12,20],"攻撃時、確率で小爆発が起き追加ダメージ。");
+E("w_crit","鋭利",       "w",[8,16,25],"会心率が上がる。");
+E("w_critd","痛撃",      "w",[25,50,85],"会心ダメージが大きく上がる。");
+E("w_speed","疾風",      "w",[10,20,32],"攻撃速度が上がる。");
+E("w_power","怪力",      "w",[12,24,40],"武器のパワーが上がる。");
+E("w_range","長柄",      "w",[10,18,28],"攻撃のリーチが伸びる。");
+E("w_kb","重撃",         "w",[30,60,100],"ノックバックが強くなる。");
+E("w_boss","巨獣狩り",   "w",[15,30,50],"ボスへのダメージが上がる。");
+E("w_multi","残像",      "w",[1,1,2],"追加の斬撃（残像）が発生する。Lv3で2本。");
+E("w_pierce","貫通",     "w",[15,30,50],"攻撃が敵の防御を一部無視する。");
+E("w_slow","氷結付与",   "w",[12,22,35],"攻撃した敵の動きを鈍らせる。");
+E("w_gold","金運",       "w",[10,20,35],"討伐時にEPや回復アイテムが出やすくなる。");
+E("w_execute","処刑人",  "w",[10,18,28],"HPの低い敵へのダメージが上がる。");
+E("w_soul","魂喰い",     "w",[2,4,7],"敵を倒すとHPが回復する。");
+/* 防具エンチャント 16 */
+E("a_hp","生命力",       "a",[15,30,50],"最大HPが上がる（%）。");
+E("a_def","鉄壁",        "a",[3,6,10],"防御が上がる（固定値）。");
+E("a_regen","再生",      "a",[0.6,1.2,2.0],"HPが少しずつ回復する（毎秒）。");
+E("a_thorn","棘の鎧",    "a",[20,40,70],"受けたダメージの一部を敵に返す（%）。");
+E("a_speed","俊足",      "a",[6,12,20],"移動速度が上がる（%）。");
+E("a_dodge","幻影",      "a",[5,10,16],"確率で攻撃を回避する（%）。");
+E("a_shield","守護",     "a",[20,40,70],"戦闘開始時とフロア開始時にバリアを得る。");
+E("a_heal","癒しの加護", "a",[15,30,50],"ポーションと回復効果が強くなる（%）。");
+E("a_cd","迅速詠唱",     "a",[10,18,28],"アーティファクトのクールダウンが短くなる（%）。");
+E("a_pot","薬草学",      "a",[1,1,2],"ポーションの回復回数が増える（最大チャージ）。");
+E("a_roll","軽業",       "a",[12,22,35],"回避ロールのクールダウンが短くなる（%）。");
+E("a_fire","耐火",       "a",[15,30,50],"敵から受けるダメージが減る（%・炎上系に強し）。");
+E("a_last","不屈",       "a",[10,18,30],"HPが少ないほど防御が上がる。");
+E("a_ep","叡智",         "a",[12,25,40],"獲得EPが増える（%）。");
+E("a_luck","幸運",       "a",[8,16,25],"報酬のレアリティが上がりやすくなる。");
+E("a_revive","魂の灯",   "a",[1,1,1],"1登塔に1回、倒れてもHP半分で復活する（Lvで回数増）。");
+var ENCH_MAP={}; ENCHS.forEach(function(e){ ENCH_MAP[e.id]=e; });
+
+/* ---------------- enemies: 60 ---------------- */
+/* N(名前, 行動, 色, 形, HP, 攻撃, 速度, サイズ, 出現開始階, 説明) */
+var ENEMIES=[];
+function N(name, ai, col, shape, hp, atk, spd, size, minF, desc){ ENEMIES.push({n:name, ai:ai, c:col, s:shape, hp:hp, atk:atk, spd:spd, sz:size, minF:minF, d:desc}); }
+N("グリーンスライム","chase","#59d977","blob",26,7,62,15,1,"塔の顔。ぷるぷるしている。");
+N("ブルースライム","chase","#4aa8ff","blob",34,8,66,15,1,"少し硬い青いスライム。");
+N("こん棒ゴブリン","chase","#7ac74f","tri",30,9,84,14,1,"こん棒を振り回す小鬼。");
+N("ゴブリン斥候","dash","#a5d66d","tri",24,8,104,13,2,"素早く距離を詰める斥候。");
+N("スケルトン兵","chase","#e8e6da","sq",36,10,72,15,1,"骨だけになっても忠義は残った。");
+N("スケルトン弓兵","shoot","#d8d4c4","sq",26,9,58,14,3,"遠くから骨の矢を放つ。");
+N("さまようゾンビ","chase","#8fa876","blob",58,11,44,16,2,"遅いが打たれ強い。");
+N("コウモリの群れ","dash","#8d7bd8","tri",18,7,128,12,1,"天井から急降下してくる。");
+N("とげウニボール","chase","#c95dd0","star",30,12,78,14,4,"触れると痛い。とげだらけ。");
+N("石ころゴーレム","chase","#9a8f7d","sq",85,13,40,19,4,"石の塊。硬くて重い。");
+N("火のウィスプ","shoot","#ff8a3c","dia",24,11,70,12,5,"炎の弾を吐く火の精。");
+N("氷のウィスプ","shoot","#7adfff","dia",24,11,70,12,5,"冷気の弾で足を鈍らせる。");
+N("雷のウィスプ","shoot","#ffe14d","dia",22,12,84,12,6,"痺れる弾を放つ雷の精。");
+N("爆弾ムシ","bomb","#e5534b","blob",20,20,96,13,3,"近づくと膨らんで爆発する。");
+N("毒キノコマン","shoot","#b06ee8","blob",32,9,52,15,3,"毒の胞子をまき散らす。");
+N("巣作りスパイダー","shoot","#6d6d8a","star",30,10,66,14,6,"糸の弾で足を絡め取る。");
+N("ちびドラゴン","shoot","#ff6b4a","tri",44,13,74,16,7,"まだ小さいが炎は本物。");
+N("突撃イノシシ","charge","#b07a4f","sq",46,14,70,17,4,"一直線に突っ込んでくる。");
+N("盾持ちガードナー","shield","#7d8aa5","sq",70,10,50,18,5,"大盾で正面を守る門番。");
+N("鉄球騎士","shield","#aab4c8","sq",95,15,46,19,9,"鉄球と大盾の重装騎士。");
+N("幽霊オバケ","ghost","#cfd8ff","blob",28,12,80,14,6,"壁をすり抜ける困った幽霊。");
+N("呪いの人形","ghost","#d86a9e","dia",34,13,76,13,11,"呪いの視線で見つめてくる人形。");
+N("分裂スライム","split","#ffb84d","blob",40,9,64,17,5,"倒すと二匹に分裂する。");
+N("マグマスライム","split","#ff5c39","blob",52,13,60,17,12,"分裂しても燃えている。");
+N("ヒーラー妖精","heal","#8affd1","star",22,4,88,12,7,"仲間を回復させる厄介な妖精。");
+N("召喚士カルト","summon","#7a4fd0","tri",38,8,54,15,8,"次々と仲間を呼び出す教団員。");
+N("虚空の幼体","summon","#4d3a8a","dia",48,12,56,15,16,"虚空から眷属を呼び寄せる。");
+N("砲台キノコ","turret","#c94f6d","sq",42,12,0,16,6,"動けないが連射してくる砲台。");
+N("呪術トーテム","turret","#8a5a3c","sq",50,14,0,16,14,"呪いの弾を放つ古代のトーテム。");
+N("氷結プリズム","turret","#aee9ff","dia",46,13,0,15,15,"冷気を放射する結晶砲台。");
+N("狙撃アイボール","snipe","#ff4d6d","blob",26,18,44,13,9,"長射程の狙撃をしてくる目玉。");
+N("ダークエルフ弓手","snipe","#5d8a6e","tri",36,17,62,14,14,"闇に潜む長弓の名手。");
+N("旋回ドローン","orbit","#b8c4d8","dia",30,10,96,12,10,"周囲を旋回しながら撃つ機械。");
+N("プラズマスフィア","orbit","#c07df0","blob",40,14,90,14,18,"プラズマを撒き散らす球体。");
+N("ロケットムシ","charge","#e8a13c","tri",26,18,110,13,10,"点火して突っ込む自爆志願。");
+N("ケルベロスの子犬","charge","#8a4a3c","tri",40,13,92,15,11,"三つ頭ではない。まだ子犬。");
+N("影分身ニンジャ","dash","#3c445e","tri",34,13,118,13,13,"残像を残して斬り込む。");
+N("ヴァンパイアバット","dash","#a03c5e","tri",30,12,122,13,12,"噛みついて体力を奪う蝙蝠。");
+N("溶岩ゴーレム","chase","#d8542e","sq",130,18,42,21,13,"溶岩の巨体。近づくのも危険。");
+N("雪だるまマン","shoot","#eef4ff","blob",60,13,50,18,12,"雪玉を投げてくる。目はボタン。");
+N("砂漠サソリ","chase","#d8b45e","star",44,14,88,15,8,"尾の毒針が自慢のサソリ。");
+N("海賊ゾンビ","chase","#6e9a8a","sq",66,14,58,16,9,"海に帰れなかった海賊。");
+N("ミミック宝箱","bomb","#c98a3c","sq",55,16,76,16,7,"宝箱だと思った？残念、敵だ。");
+N("バンシー","ghost","#b8a8ff","blob",42,16,84,15,15,"悲鳴で心を削る亡霊。");
+N("ワイバーン","shoot","#6ec95e","tri",58,16,80,17,16,"空から炎と爪で襲う飛竜。");
+N("トレント","chase","#5e8a4a","sq",150,17,36,22,15,"歩く古木。根が深い。");
+N("スライムの卵塊","split","#8aff9e","blob",70,10,0,19,17,"割れると中からわらわら出てくる。");
+N("スチーム兵","shoot","#c8a878","sq",56,15,64,15,17,"蒸気仕掛けの兵士。");
+N("ストーンイーター","chase","#8a8078","blob",120,19,52,20,19,"石を食べて育った大口の魔物。");
+N("サンダーバード","shoot","#ffd94d","tri",52,17,108,15,19,"雷を運ぶ巨鳥。");
+N("ポイズントード","bomb","#7ac74f","blob",48,17,74,17,18,"毒の霧を残して爆ぜる大蛙。");
+N("クリスタルゴーレム","shield","#aee9ff","dia",140,18,40,21,20,"結晶の盾で身を守るゴーレム。");
+N("炎の騎士","chase","#ff7a4d","sq",90,19,66,17,20,"炎を纏う騎士。剣も熱い。");
+N("氷の騎士","chase","#7adfff","sq",90,19,66,17,22,"氷の剣で斬りつける騎士。");
+N("闇の騎士","chase","#5e4a8a","sq",110,21,70,17,24,"闇に仕える騎士。");
+N("光の騎士","chase","#ffe98a","sq",110,21,70,17,26,"光を纏う騎士。眩しい。");
+N("地獄の番犬","charge","#c94f3c","tri",80,20,96,17,25,"地獄の門を守る巨犬。");
+N("虚空の番兵","snipe","#6a5acd","dia",70,22,66,15,28,"虚空から狙撃する番兵。");
+N("塔の守護獣","chase","#d8d8e8","star",170,23,60,22,30,"塔そのものに仕える守護獣。");
+N("スペクトルの騎士","ghost","#cfd8ff","sq",100,24,78,17,32,"実体のない騎士。攻撃が掴みにくい。");
+
+/* ---------------- bosses: 15 (5階ごと) ---------------- */
+/* B(名前, 色, サイズ, HP倍率, パターン配列, 説明) */
+var BOSSES=[];
+function B(name, col, sz, hpMul, pats, desc){ BOSSES.push({n:name, c:col, sz:sz, hpMul:hpMul, pats:pats, d:desc}); }
+B("大王スライム『キング・ぷるぷる』","#59d977",34,1.0,["jump","summon"],"ぷるぷるの王。怒ると跳ねて潰しにくる。");
+B("鉄壁の守護者ガルム","#7d8aa5",36,1.3,["shield","charge"],"大盾で身を守り、隙を見て突進する鉄壁。");
+B("双頭竜ツインヘッド","#ff6b4a",38,1.5,["barrage","spray"],"二つの頭が別々に炎を吐く双頭竜。");
+B("死霊騎士デュラハン","#8d7bd8",36,1.7,["charge","summon"],"首なし騎士。配下の骨を呼び寄せる。");
+B("溶岩巨人マグマロス","#d8542e",42,2.0,["ring","jump"],"溶岩の巨人。衝撃波の輪を広げる。");
+B("氷結女王フロスティア","#7adfff",36,2.2,["spiral","freeze"],"氷の女王。渦巻く冷気の弾幕を放つ。");
+B("雷神獣ライジンオウ","#ffe14d",38,2.5,["dash","zap"],"雷を纏う神獣。瞬速の体当たりと落雷。");
+B("混沌の召喚師カオスモンク","#7a4fd0",36,2.7,["summon","spiral"],"混沌を信仰する召喚師。眷属は無限に湧く。");
+B("機械皇帝ギアエンペラー","#b8c4d8",42,3.0,["barrage","summon"],"歯車の皇帝。砲台を配備し弾幕を張る。");
+B("毒沼の大公ヌルヌル","#7ac74f",40,3.3,["spray","ring"],"毒沼の大公。毒の雨と衝撃波で沼に引きずり込む。");
+B("虚空の番人ヴォイドセンチネル","#4d3a8a",38,3.6,["teleport","barrage"],"虚空の番人。瞬間移動と狙撃弾幕。");
+B("天空の覇者ガルーダキング","#6ec95e",40,4.0,["dash","spray"],"天空の覇者。急降下と風の弾を操る。");
+B("破壊神の落とし子デストロイ・キッド","#ff4d6d",38,4.4,["jump","charge","zap"],"破壊神の落とし子。名前は子供、中身は災害。");
+B("時空魔女クロノウィッチ","#c07df0",36,4.8,["spiral","teleport","freeze"],"時空を操る魔女。渦巻く弾幕と時間の歪み。");
+B("終焉の王スペクトスト卿","#ff3b6b",46,5.5,["all"],"塔の主。全ての技を操る終焉の王。");
+
+/* ---------------- item instances ---------------- */
+var uidSeq=1;
+function rollRarity(floor, mode, luckBonus){
+  var hard = (mode==="t100") ? 0.06 : 0;
+  var f = Math.min(0.30, floor*0.006) + hard + (luckBonus||0);
+  var r = Math.random();
+  if(r < 0.012+f*0.25) return 4;
+  if(r < 0.07+f*0.6) return 3;
+  if(r < 0.26+f*0.8) return 2;
+  if(r < 0.58+f*0.4) return 1;
+  return 0;
+}
+function pickDefForRarity(list, rar){
+  var pool=list.filter(function(d){ return d.tier<=rar; });
+  if(!pool.length) pool=list;
+  /* レアリティに近いtierを優先 */
+  var weighted=[];
+  pool.forEach(function(d){ var w = 1 + (d.tier===rar?3:(d.tier===rar-1?1.5:0.6)); for(var i=0;i<w*10;i++) weighted.push(d); });
+  return pick(weighted);
+}
+function rollEnchants(target, count){
+  var pool = ENCHS.filter(function(e){ return e.t===target; });
+  var out=[]; var guard=0;
+  while(out.length<count && guard++<50){
+    var e=pick(pool);
+    if(!out.some(function(o){ return o.id===e.id; })) out.push({id:e.id, lv:1});
+  }
+  return out;
+}
+function makeWeapon(floor, mode, luck){
+  var rar=rollRarity(floor, mode, luck);
+  var def=pickDefForRarity(WEAPONS, Math.max(rar, irnd(0,rar)));
+  if(def.tier>rar) rar=def.tier;
+  var fscale=1+(floor-1)*0.055;
+  var pow=Math.max(1, Math.round(def.p * RAR_MUL[rar] * WTYPES[def.t].pow * fscale * rnd(0.9,1.18)));
+  return { uid:uidSeq++, cat:"w", defIdx:WEAPONS.indexOf(def), rar:rar, pow:pow, ench:rollEnchants("w", RAR_ENCH[rar]) };
+}
+function makeArmor(floor, mode, luck){
+  var rar=rollRarity(floor, mode, luck);
+  var def=pickDefForRarity(ARMORS, Math.max(rar, irnd(0,rar)));
+  if(def.tier>rar) rar=def.tier;
+  var fscale=1+(floor-1)*0.05;
+  var m=RAR_MUL[rar];
+  return { uid:uidSeq++, cat:"a", defIdx:ARMORS.indexOf(def), rar:rar,
+    hp:Math.round(def.hp*m*fscale*rnd(0.9,1.15)), def:Math.round(def.def*m*rnd(0.9,1.2)), spd:def.spd+irnd(-2,2),
+    ench:rollEnchants("a", RAR_ENCH[rar]) };
+}
+function makeArtifact(floor, mode, luck){
+  var rar=rollRarity(floor, mode, luck);
+  var def=pickDefForRarity(ARTS, Math.max(rar, irnd(0,rar)));
+  if(def.tier>rar) rar=def.tier;
+  var m=RAR_MUL[rar];
+  return { uid:uidSeq++, cat:"f", defIdx:ARTS.indexOf(def), rar:rar, pow:Math.round(def.p*m), cd:Math.max(4, Math.round(def.cd*(1-(rar*0.06))*10)/10), ench:[] };
+}
+function starterWeapon(){ var d=WEAPONS[1]; return { uid:uidSeq++, cat:"w", defIdx:1, rar:0, pow:Math.round(d.p*WTYPES[d.t].pow), ench:[] }; }
+function starterArmor(){ var d=ARMORS[1]; return { uid:uidSeq++, cat:"a", defIdx:1, rar:0, hp:d.hp, def:d.def, spd:d.spd, ench:[] }; }
+
+/* ---------------- player ---------------- */
+var PCOLORS=["#ffd94d","#4aa8ff","#ff6b9e","#3ddc84"];
+var PNAME_DEFAULT="勇者";
+function newPlayer(id, name, color){
+  return { id:id, name:name||PNAME_DEFAULT, color:color||PCOLORS[id%4],
+    x:640, y:560, vx:0, vy:0, r:15, face:-Math.PI/2, aim:-Math.PI/2,
+    hp:100, maxHp:100, down:false, dead:false,
+    weapon:starterWeapon(), armor:starterArmor(), art:null,
+    ep:0, kills:0, potCd:0, potMax:14, artCd:0, rollCd:0, rollT:0, atkCd:0, swingT:0, swingSide:1,
+    shield:0, buffT:0, revives:0, slowT:0,
+    input:{mx:0,my:0,atk:false,roll:false,art:false,pot:false,aim:null},
+    stats:null };
+}
+function enchVal(p, item, id){
+  if(!item) return 0; var s=0;
+  item.ench.forEach(function(e){ if(e.id===id) s+=ENCH_MAP[id].v[e.lv-1]; });
+  return s;
+}
+function allEnchVal(p, id){ return enchVal(p,p.weapon,id)+enchVal(p,p.armor,id); }
+function calcStats(p){
+  var w=WEAPONS[p.weapon.defIdx], wt=WTYPES[w.t], a=ARMORS[p.armor.defIdx];
+  var s={};
+  s.wpow = p.weapon.pow * (1 + enchVal(p,p.weapon,"w_power")/100);
+  s.aspd = wt.spd * (1 + enchVal(p,p.weapon,"w_speed")/100);
+  s.range = wt.range * (1 + enchVal(p,p.weapon,"w_range")/100);
+  s.arc = wt.arc; s.kb = wt.kb * (1 + enchVal(p,p.weapon,"w_kb")/100);
+  s.crit = wt.crit + enchVal(p,p.weapon,"w_crit");
+  s.critD = 1.6 + enchVal(p,p.weapon,"w_critd")/100;
+  s.baseMaxHp = 100 + p.armor.hp;
+  s.maxHp = Math.round(s.baseMaxHp * (1 + enchVal(p,p.armor,"a_hp")/100));
+  s.def = p.armor.def + enchVal(p,p.armor,"a_def");
+  s.spd = 218 * (1 + p.armor.spd/100) * (1 + enchVal(p,p.armor,"a_speed")/100);
+  s.pierce = enchVal(p,p.weapon,"w_pierce")/100;
+  s.luck = enchVal(p,p.armor,"a_luck")/100;
+  s.epGain = 1 + enchVal(p,p.armor,"a_ep")/100;
+  s.healMul = 1 + enchVal(p,p.armor,"a_heal")/100;
+  s.artCdMul = 1 - enchVal(p,p.armor,"a_cd")/100;
+  s.rollCdMul = 1 - enchVal(p,p.armor,"a_roll")/100;
+  s.regen = enchVal(p,p.armor,"a_regen");
+  s.dodge = enchVal(p,p.armor,"a_dodge");
+  s.thorn = enchVal(p,p.armor,"a_thorn")/100;
+  s.potCharges = 1 + (enchVal(p,p.armor,"a_pot")>0?1:0);
+  var hpRatio = p.maxHp>0 ? p.hp/p.maxHp : 1;
+  p.stats=s; p.maxHp=s.maxHp; p.hp=clamp(Math.round(s.maxHp*hpRatio), 1, s.maxHp);
+  return s;
+}
+function itemName(it){
+  if(!it) return "なし";
+  if(it.cat==="w") return WEAPONS[it.defIdx].n;
+  if(it.cat==="a") return ARMORS[it.defIdx].n;
+  return ARTS[it.defIdx].n;
+}
+function itemPowerScore(it){
+  if(!it) return 0;
+  if(it.cat==="w") return it.pow*3 + it.rar*10;
+  if(it.cat==="a") return it.hp + it.def*6 + it.rar*10;
+  return it.pow + it.rar*10;
+}
+
+/* ---------------- game state ---------------- */
+var WORLD={w:1280, h:800};
+var MODES={ t30:{floors:30, label:"タワー 30階", hard:1.0}, t60:{floors:60, label:"タワー 60階", hard:1.12}, t100:{floors:100, label:"ハードモード 100階", hard:1.45} };
+var G=null; /* game state */
+function newGame(mode, playerCount){
+  return { mode:mode, floor:0, phase:"combat", players:[], enemies:[], projs:[], parts:[], dmgNums:[], floaters:[],
+    spawnQueue:[], spawnT:0, time:0, kills:0, boss:null, cam:{x:0,y:0}, shake:0, over:false, clear:false,
+    obstacles:[], startedAt:Date.now(), rewardFor:{}, slowmoT:0 };
+}
+function playerScale(){ var n=G? G.players.filter(function(p){return !p.dead;}).length : 1; return Math.max(1,n); }
+function enemyScale(floor){
+  var m=MODES[G.mode], n=playerScale();
+  var hp = (1+(floor-1)*0.16) * m.hard * (1+(n-1)*0.55);
+  var atk = (1+(floor-1)*0.085) * (m.hard*0.7+0.3) * (1+(n-1)*0.22);
+  var cnt = 1+(n-1)*0.3;
+  return {hp:hp, atk:atk, cnt:cnt};
+}
+function startRun(mode, players){
+  G=newGame(mode, players.length);
+  G.players=players;
+  players.forEach(function(p,i){ p.x=560+i*70; p.y=580; calcStats(p); p.hp=p.maxHp; dexUnlock("w",p.weapon.defIdx); dexUnlock("a",p.armor.defIdx); });
+  nextFloor();
+}
+function isBossFloor(f){ return f%5===0; }
+function bossForFloor(f){
+  var idx=Math.floor(f/5)-1;
+  var cyc=Math.floor(idx/BOSSES.length);
+  var def=BOSSES[idx%BOSSES.length];
+  return {def:def, cycle:cyc};
+}
+function genObstacles(floor){
+  var obs=[]; var rng=floor*7919;
+  function sr(){ rng=(rng*9301+49297)%233280; return rng/233280; }
+  var n=irnd(2,4);
+  for(var i=0;i<n;i++){
+    var w=irnd(46,90), h=irnd(46,90);
+    var x=120+sr()*(WORLD.w-240-w), y=130+sr()*(WORLD.h-300-h);
+    if(Math.abs(x-WORLD.w/2)<130 && y>WORLD.h-280) continue;
+    obs.push({x:x,y:y,w:w,h:h});
+  }
+  return obs;
+}
+function nextFloor(){
+  G.floor++;
+  G.enemies.length=0; G.projs.length=0; G.spawnQueue.length=0; G.boss=null;
+  G.obstacles=genObstacles(G.floor);
+  G.phase="combat";
+  G.players.forEach(function(p,i){
+    if(p.dead && !p.permaDead){ p.dead=false; p.hp=Math.round(p.maxHp*0.5); }
+    p.x=520+i*80; p.y=600; p.vx=0; p.vy=0; p.shield=Math.max(p.shield, enchVal(p,p.armor,"a_shield"));
+    if(p.down){ p.down=false; p.hp=Math.max(p.hp, Math.round(p.maxHp*0.5)); }
+  });
+  var sc=enemyScale(G.floor);
+  if(isBossFloor(G.floor)){
+    var bf=bossForFloor(G.floor);
+    spawnBoss(bf);
+    var adds=Math.round((2+G.floor*0.15)*sc.cnt);
+    for(var i=0;i<adds;i++) G.spawnQueue.push({delay:3+i*4, typeIdx:pickEnemyIdx(G.floor), mini:false});
+  } else {
+    var total=Math.round((5+G.floor*0.85)*sc.cnt);
+    total=Math.min(total, 46);
+    for(var j=0;j<total;j++) G.spawnQueue.push({delay:j*0.55, typeIdx:pickEnemyIdx(G.floor), mini:false});
+  }
+  splash(G.floor+" F", isBossFloor(G.floor)? "⚠ ボス階 ⚠" : MODES[G.mode].label);
+  updateHUD();
+  if(NET.role==="host") broadcastState(true);
+}
+function pickEnemyIdx(floor){
+  var pool=[];
+  ENEMIES.forEach(function(e,i){ if(e.minF<=floor) pool.push(i); });
+  var recent=pool.filter(function(i){ return ENEMIES[i].minF>floor-12; });
+  var src=(recent.length && Math.random()<0.55)? recent : pool;
+  return pick(src);
+}
+function spawnPos(){
+  var side=irnd(0,3), m=50;
+  if(side===0) return {x:rnd(m,WORLD.w-m), y:m};
+  if(side===1) return {x:rnd(m,WORLD.w-m), y:WORLD.h-m};
+  if(side===2) return {x:m, y:rnd(m,WORLD.h-m)};
+  return {x:WORLD.w-m, y:rnd(m,WORLD.h-m)};
+}
+function spawnEnemy(typeIdx, x, y, isMini){
+  var def=ENEMIES[typeIdx], sc=enemyScale(G.floor);
+  var pos=(x!==undefined)? {x:x,y:y} : spawnPos();
+  var e={ id:uidSeq++, type:typeIdx, def:def, x:pos.x, y:pos.y, vx:0, vy:0,
+    hp:def.hp*sc.hp*(isMini?0.5:1), maxHp:def.hp*sc.hp*(isMini?0.5:1),
+    atk:def.atk*sc.atk, spd:def.spd*rnd(0.9,1.1), r:def.sz+4,
+    t:rnd(0,10), atkCd:rnd(0.4,1.2), state:"chase", stateT:0, tx:0, ty:0,
+    shield:def.ai==="shield"? def.hp*sc.hp*0.7 : 0, flash:0, slowT:0, poisT:0, poisD:0, poisFrom:null,
+    boss:false, dead:false, touchCd:0 };
+  G.enemies.push(e);
+  dexUnlock("e", typeIdx);
+  burst(e.x, e.y, def.c, 6, 90);
+  return e;
+}
+function spawnBoss(bf){
+  var def=bf.def, sc=enemyScale(G.floor);
+  var hpMul=def.hpMul*(1+bf.cycle*1.6)*sc.hp;
+  var baseHp=620*hpMul;
+  var e={ id:uidSeq++, type:-1, bossDef:def, def:{n:def.n, ai:"boss", c:def.c, s:"boss"}, x:WORLD.w/2, y:190, vx:0, vy:0,
+    hp:baseHp, maxHp:baseHp, atk:(16+G.floor*0.9)*sc.atk/1.6, spd:66, r:def.sz+8,
+    t:0, atkCd:1.6, patT:2.2, state:"boss", stateT:0, tx:0, ty:0, shield:0, shieldMax:baseHp*0.25,
+    flash:0, slowT:0, poisT:0, poisD:0, poisFrom:null, boss:true, cycle:bf.cycle, dead:false, touchCd:0 };
+  G.enemies.push(e); G.boss=e;
+  dexUnlock("b", BOSSES.indexOf(def));
+  toast("⚠ "+def.n+" 出現！", 2600);
+  return e;
+}
+
+/* ---------------- combat ---------------- */
+function burst(x,y,col,n,spd){
+  for(var i=0;i<n;i++){ if(G.parts.length>260) break;
+    var a=rnd(0,Math.PI*2), s=rnd(spd*0.3,spd);
+    G.parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(0.25,0.6),t:0,col:col,sz:rnd(2,4.5)});
+  }
+}
+function dmgNum(x,y,txt,col,big){
+  if(G.dmgNums.length>40) G.dmgNums.shift();
+  G.dmgNums.push({x:x+rnd(-6,6), y:y-14, txt:txt, col:col||"#fff", t:0, big:!!big});
+}
+function healPlayer(p, amt, why){
+  if(p.dead) return;
+  var real=Math.round(amt*p.stats.healMul);
+  var before=p.hp; p.hp=clamp(p.hp+real, 0, p.maxHp);
+  if(p.hp>before) dmgNum(p.x, p.y-8, "+"+(p.hp-before)+(why?" "+why:""), "#7dff9a");
+}
+function damageEnemy(e, dmg, from, opts){
+  opts=opts||{};
+  if(e.dead) return;
+  var dealt=dmg;
+  if(e.shield>0 && !opts.pierce){ var absorbed=Math.min(e.shield, dealt); e.shield-=absorbed; dealt-=absorbed; if(absorbed>0) dmgNum(e.x,e.y,"🛡"+Math.round(absorbed),"#aee9ff"); }
+  if(dealt<=0){ e.flash=0.08; return; }
+  e.hp-=dealt; e.flash=0.09;
+  dmgNum(e.x, e.y, Math.round(dealt), opts.crit? "#ffd94d" : "#ffffff", opts.crit);
+  if(from && from.stats){
+    /* エンチャント効果 */
+    var wv=function(id){ return enchVal(from, from.weapon, id); };
+    var fire=wv("w_fire"); if(fire>0){ var fd=dealt*0.3+fire*0.4; e.hp-=fd; dmgNum(e.x+rnd(-8,8), e.y-20, Math.round(fd), "#ff8a3c"); }
+    var poi=wv("w_poison"); if(poi>0){ e.poisT=3; e.poisD=poi*0.9; e.poisFrom=from; }
+    var slow=wv("w_slow"); if(slow>0 && Math.random()<slow/100+0.25) e.slowT=Math.max(e.slowT, 1.2);
+    var vamp=wv("w_vamp"); if(vamp>0) healPlayer(from, dealt*vamp/100*0.5);
+    if(Math.random()<0.30){ var th=wv("w_thunder"); if(th>0) chainLightning(e, from, dealt*0.4+th); }
+    if(Math.random()<0.22){ var bo=wv("w_boom"); if(bo>0) explodeAt(e.x, e.y, 56, dealt*0.35+bo, from, e); }
+  }
+  if(e.hp<=0){ killEnemy(e, from); return; }
+  if(opts.kb!==undefined && opts.kb!==0){ var ka=Math.atan2(e.y-from.y, e.x-from.x); e.vx+=Math.cos(ka)*opts.kb; e.vy+=Math.sin(ka)*opts.kb; }
+  if(e.hp<=0) killEnemy(e, from);
+}
+function chainLightning(src, from, dmg){
+  var hit=0;
+  G.enemies.forEach(function(o){
+    if(o!==src && !o.dead && dist2(o.x,o.y,src.x,src.y)<130*130 && hit<3){
+      o.hp-=dmg; o.flash=0.09; dmgNum(o.x,o.y-24,Math.round(dmg),"#ffe14d"); hit++;
+      G.parts.push({x:(src.x+o.x)/2,y:(src.y+o.y)/2,vx:0,vy:0,life:0.15,t:0,col:"#ffe14d",sz:3});
+      if(o.hp<=0) killEnemy(o, from);
+    }
+  });
+}
+function explodeAt(x,y,radius,dmg,from,exclude){
+  burst(x,y,"#ff9a3c",14,180); G.shake=Math.max(G.shake,5);
+  G.enemies.forEach(function(o){
+    if(o!==exclude && !o.dead && dist2(o.x,o.y,x,y)<radius*radius){
+      o.hp-=dmg; o.flash=0.09; dmgNum(o.x,o.y,Math.round(dmg),"#ffb37a");
+      if(o.hp<=0) killEnemy(o, from);
+    }
+  });
+}
+function killEnemy(e, from){
+  if(e.dead) return; e.dead=true;
+  G.kills++; if(from){ from.kills++; SAVE.totalKills++; }
+  burst(e.x, e.y, e.def.c, e.boss?30:12, e.boss?240:150);
+  if(e.boss) G.shake=12;
+  /* 分裂 */
+  if(e.def.ai==="split" && !e.mini){ for(var i=0;i<2;i++){ var m=spawnEnemy(e.type, e.x+rnd(-24,24), e.y+rnd(-24,24), true); m.mini=true; } }
+  /* ドロップ: 回復オーブ */
+  var goldBonus=from? enchVal(from,from.weapon,"w_gold"):0;
+  if(Math.random()<0.10+goldBonus/100*0.4) G.projs.push({kind:"orb", x:e.x, y:e.y, vx:0, vy:0, r:8, t:0, friendly:true, heal:Math.round(8+G.floor*0.5)});
+  var soul=from? enchVal(from,from.weapon,"w_soul"):0;
+  if(soul>0 && from) healPlayer(from, soul);
+  if(e.boss) onBossDown(e);
+}
+function damagePlayer(p, dmg, srcEnemy){
+  if(p.dead || p.rollT>0) return;
+  if(Math.random()*100 < p.stats.dodge){ dmgNum(p.x,p.y-20,"回避!","#aee9ff"); return; }
+  var lowHpBonus = enchVal(p,p.armor,"a_last") * (1 - p.hp/p.maxHp) / 100;
+  var defEff = p.stats.def * (1+lowHpBonus);
+  var dealt = Math.max(1, dmg - defEff*0.55);
+  if(p.shield>0){ var ab=Math.min(p.shield, dealt); p.shield-=ab; dealt-=ab; dmgNum(p.x,p.y-26,"🛡","#aee9ff"); if(dealt<=0) return; }
+  p.hp-=dealt;
+  dmgNum(p.x, p.y-16, Math.round(dealt), "#ff8a8a");
+  burst(p.x,p.y,"#e5484d",5,120);
+  if(srcEnemy && p.stats.thorn>0){ srcEnemy.hp-=dealt*p.stats.thorn; if(srcEnemy.hp<=0) killEnemy(srcEnemy, p); }
+  if(p.hp<=0){
+    p.hp=0;
+    var revLv=enchVal(p,p.armor,"a_revive");
+    if(revLv>0 && p.revives<revLv){ p.revives++; p.hp=Math.round(p.maxHp*0.5); p.shield=40; toast("🔥 魂の灯！ "+p.name+" が復活！",2000); burst(p.x,p.y,"#ffd94d",24,200); return; }
+    p.dead=true; p.down=true;
+    toast("💀 "+p.name+" が倒れた…", 2000);
+    checkGameOver();
+  }
+}
+function checkGameOver(){
+  if(G.players.every(function(p){ return p.dead; })) endRun(false);
+}
+
+/* ---------------- player actions ---------------- */
+function playerAttack(p){
+  var s=p.stats, wt=WTYPES[WEAPONS[p.weapon.defIdx].t];
+  p.atkCd=1/(s.aspd*(p.buffT>0?1.15:1));
+  p.swingT=0.16; p.swingSide*=-1;
+  var aim=p.input.aim!==null && p.input.aim!==undefined? p.input.aim : p.face;
+  p.face=aim;
+  var exec=enchVal(p,p.weapon,"w_execute")/100;
+  var bossMul=1+enchVal(p,p.weapon,"w_boss")/100;
+  var buffMul=p.buffT>0?1.45:1;
+  var hitAny=false;
+  G.enemies.forEach(function(e){
+    if(e.dead) return;
+    var d2=dist2(p.x,p.y,e.x,e.y);
+    var rr=s.range+e.r;
+    if(d2>rr*rr) return;
+    var ang=Math.atan2(e.y-p.y, e.x-p.x);
+    if(Math.abs(angDiff(ang, aim))>s.arc/2+0.25) return;
+    var crit=Math.random()*100 < s.crit;
+    var dmg=s.wpow*buffMul*rnd(0.9,1.1);
+    if(e.boss) dmg*=bossMul;
+    if(exec>0 && e.hp<e.maxHp*0.35) dmg*= (1+exec);
+    if(crit) dmg*=s.critD;
+    var pierce = s.pierce>0 && Math.random()<0.5;
+    damageEnemy(e, dmg, p, {crit:crit, kb:s.kb, pierce:pierce});
+    hitAny=true;
+  });
+  /* 残像エンチャント: 追加斬撃 */
+  var multi=enchVal(p,p.weapon,"w_multi");
+  if(hitAny && multi>0){
+    for(var m=0;m<multi;m++){
+      G.enemies.forEach(function(e){
+        if(e.dead) return;
+        var rr=s.range*0.9+e.r;
+        if(dist2(p.x,p.y,e.x,e.y)<rr*rr) damageEnemy(e, s.wpow*0.4, p, {kb:0});
+      });
+    }
+  }
+  /* ハンマー: 着弾衝撃波 */
+  if(WEAPONS[p.weapon.defIdx].t===5 && hitAny){
+    var hx=p.x+Math.cos(aim)*s.range*0.7, hy=p.y+Math.sin(aim)*s.range*0.7;
+    explodeAt(hx, hy, 52, s.wpow*0.3, p, null);
+  }
+  if(hitAny) G.shake=Math.max(G.shake,1.5);
+}
+function useArtifact(p){
+  if(!p.art || p.artCd>0 || p.dead) return;
+  var def=ARTS[p.art.defIdx];
+  var pow=p.art.pow, kind=def.kind;
+  p.artCd=p.art.cd*p.stats.artCdMul;
+  var R=170;
+  function nearEnemies(r){ return G.enemies.filter(function(e){ return !e.dead && dist2(p.x,p.y,e.x,e.y)<r*r; }); }
+  if(kind==="heal"){ healPlayer(p, pow, "✚"); burst(p.x,p.y,"#7dff9a",16,120); }
+  else if(kind==="bomb"){ var t=nearestEnemy(p, 420); var bx=t?t.x:p.x+Math.cos(p.face)*90, by=t?t.y:p.y+Math.sin(p.face)*90; explodeAt(bx,by,95,pow,p,null); }
+  else if(kind==="shock"){ burst(p.x,p.y,"#ffe9a3",22,260); nearEnemies(R).forEach(function(e){ var a=Math.atan2(e.y-p.y,e.x-p.x); e.vx+=Math.cos(a)*380; e.vy+=Math.sin(a)*380; damageEnemy(e, pow, p, {kb:0}); }); G.shake=7; }
+  else if(kind==="zap"){ var list=G.enemies.filter(function(e){return !e.dead;}).sort(function(a,b){ return dist2(p.x,p.y,a.x,a.y)-dist2(p.x,p.y,b.x,b.y); }).slice(0, 1+Math.floor(pow/70)); list.forEach(function(e){ damageEnemy(e, pow, p, {}); burst(e.x,e.y,"#ffe14d",10,160); }); }
+  else if(kind==="haste"){ p.hasteT=5; toast("💨 疾風！",900); }
+  else if(kind==="slowmo"){ G.slowmoT=4; G.enemies.forEach(function(e){ e.slowT=Math.max(e.slowT,4); }); toast("🕰 時間が遅くなった！",1200); }
+  else if(kind==="shield"){ p.shield+=pow; dmgNum(p.x,p.y-30,"🛡+"+pow,"#aee9ff"); }
+  else if(kind==="freeze"){ nearEnemies(210).forEach(function(e){ e.slowT=Math.max(e.slowT,3.2); e.frozenT=2.2; burst(e.x,e.y,"#aee9ff",6,90); }); toast("❄ 凍結！",1000); }
+  else if(kind==="arrows"){ for(var i=0;i<8;i++){ var e2=pick(G.enemies.filter(function(x){return !x.dead;})); if(e2) G.projs.push({kind:"arrow", x:e2.x+rnd(-70,70), y:e2.y-260, vx:0, vy:520, r:6, t:0, friendly:true, dmg:pow/2.2, from:p, tx:e2.x, ty:e2.y}); } }
+  else if(kind==="pull"){ nearEnemies(230).forEach(function(e){ var a=Math.atan2(p.y-e.y,p.x-e.x); e.vx+=Math.cos(a)*460; e.vy+=Math.sin(a)*460; if(pow>0) damageEnemy(e, pow*0.4, p, {kb:0}); }); }
+  else if(kind==="decoy"){ G.projs.push({kind:"decoy", x:p.x+Math.cos(p.face)*50, y:p.y+Math.sin(p.face)*50, vx:0, vy:0, r:13, t:0, friendly:true, life:6, col:p.color}); toast("🎭 影分身！",1000); }
+  else if(kind==="blind"){ nearEnemies(190).forEach(function(e){ damageEnemy(e, pow, p, {kb:0}); e.slowT=Math.max(e.slowT,1.6); }); burst(p.x,p.y,"#fff7cc",20,240); }
+  else if(kind==="drain"){ var t2=nearestEnemy(p, 300); if(t2){ damageEnemy(t2, pow, p, {}); healPlayer(p, pow*0.6, "🩸"); } }
+  else if(kind==="buff"){ p.buffT=8; toast("🚩 攻撃力アップ！",1200); }
+  else if(kind==="chaos"){ var kinds=["bomb","shock","zap","heal","freeze","arrows"]; var k=pick(kinds); var save=p.art; var fake={defIdx:p.art.defIdx, pow:pow, cd:p.art.cd}; var oldKind=def.kind; /* 一時的に効果を差し替えて実行 */ executeChaos(p, k, pow); }
+  updateHUD();
+}
+function executeChaos(p, kind, pow){
+  if(kind==="heal") healPlayer(p, pow*0.7);
+  else if(kind==="bomb"){ var t=nearestEnemy(p,420); explodeAt(t?t.x:p.x, t?t.y:p.y, 90, pow, p, null); }
+  else if(kind==="shock"){ G.enemies.forEach(function(e){ if(!e.dead && dist2(p.x,p.y,e.x,e.y)<170*170) damageEnemy(e, pow*0.7, p, {kb:200}); }); }
+  else if(kind==="zap"){ var t2=nearestEnemy(p, 460); if(t2) damageEnemy(t2, pow*1.2, p, {}); }
+  else if(kind==="freeze"){ G.enemies.forEach(function(e){ if(!e.dead && dist2(p.x,p.y,e.x,e.y)<200*200) e.slowT=Math.max(e.slowT,2.5); }); }
+  else if(kind==="arrows"){ for(var i=0;i<6;i++){ var e2=pick(G.enemies.filter(function(x){return !x.dead;})); if(e2) G.projs.push({kind:"arrow", x:e2.x+rnd(-60,60), y:e2.y-240, vx:0, vy:520, r:6, t:0, friendly:true, dmg:pow/2, from:p}); } }
+  toast("🎲 混沌の目が出た！",1000);
+}
+function nearestEnemy(p, maxD){
+  var best=null, bd=maxD*maxD;
+  G.enemies.forEach(function(e){ if(e.dead) return; var d=dist2(p.x,p.y,e.x,e.y); if(d<bd){ bd=d; best=e; } });
+  return best;
+}
+function usePotion(p){
+  if(p.dead || p.potCd>0) return;
+  p.potCd=p.potMax;
+  healPlayer(p, p.maxHp*0.42, "🧪");
+  burst(p.x,p.y,"#ff9ecb",12,110);
+}
+
+/* ---------------- enemy AI ---------------- */
+function nearestPlayerTo(e){
+  var best=null, bd=1e12;
+  G.players.forEach(function(p){ if(p.dead) return; var d=dist2(e.x,e.y,p.x,p.y); if(d<bd){ bd=d; best=p; } });
+  /* デコイがあればそちらを狙う */
+  G.projs.forEach(function(pr){ if(pr.kind==="decoy"){ var d=dist2(e.x,e.y,pr.x,pr.y); if(d<bd){ bd=d; best={x:pr.x,y:pr.y,decoy:true,r:13}; } } });
+  return best;
+}
+function moveEnemy(e, tx, ty, dt, mult){
+  var sp=e.spd*(mult||1)*(e.slowT>0?0.45:1)*(G.slowmoT>0?0.55:1);
+  var a=Math.atan2(ty-e.y, tx-e.x);
+  e.x+=Math.cos(a)*sp*dt; e.y+=Math.sin(a)*sp*dt;
+}
+function enemyShoot(e, target, spd, dmg, col, r){
+  var a=Math.atan2(target.y-e.y, target.x-e.x);
+  G.projs.push({kind:"eshot", x:e.x, y:e.y, vx:Math.cos(a)*spd, vy:Math.sin(a)*spd, r:r||6, t:0, friendly:false, dmg:dmg, col:col||e.def.c, from:e});
+}
+function collideWorld(o){
+  o.x=clamp(o.x, o.r+8, WORLD.w-o.r-8); o.y=clamp(o.y, o.r+8, WORLD.h-o.r-8);
+  G.obstacles.forEach(function(ob){
+    var nx=clamp(o.x, ob.x, ob.x+ob.w), ny=clamp(o.y, ob.y, ob.y+ob.h);
+    var d2=dist2(o.x,o.y,nx,ny);
+    if(d2 < o.r*o.r){
+      if(d2===0){ o.y=ob.y-o.r; return; }
+      var d=Math.sqrt(d2), px=(o.x-nx)/d, py=(o.y-ny)/d;
+      o.x=nx+px*o.r; o.y=ny+py*o.r;
+    }
+  });
+}
+function updateEnemy(e, dt){
+  if(e.dead) return;
+  e.t+=dt; if(e.flash>0) e.flash-=dt;
+  if(e.slowT>0) e.slowT-=dt;
+  if(e.poisT>0){ e.poisT-=dt; e.hp-=e.poisD*dt; if(e.hp<=0){ killEnemy(e, e.poisFrom); return; } }
+  if(e.frozenT>0){ e.frozenT-=dt; e.x+=e.vx*dt; e.y+=e.vy*dt; e.vx*=0.8; e.vy*=0.8; collideWorld(e); return; }
+  var tgt=nearestPlayerTo(e);
+  e.x+=e.vx*dt; e.y+=e.vy*dt; e.vx*=Math.pow(0.0018, dt); e.vy*=Math.pow(0.0018, dt);
+  if(!tgt){ collideWorld(e); return; }
+  var ai=e.def.ai, d=Math.sqrt(dist2(e.x,e.y,tgt.x,tgt.y));
+  e.atkCd-=dt;
+  var slowMul=(e.slowT>0?0.5:1);
+  if(ai==="chase" || ai==="split"){
+    if(d>e.r+16) moveEnemy(e, tgt.x, tgt.y, dt);
+  } else if(ai==="dash"){
+    e.stateT-=dt;
+    if(e.state==="chase"){ moveEnemy(e, tgt.x, tgt.y, dt, 0.75); if(d<170 && e.atkCd<=0){ e.state="windup"; e.stateT=0.35; e.tx=tgt.x; e.ty=tgt.y; } }
+    else if(e.state==="windup"){ e.stateT-=0; if(e.stateT<=0){ e.state="dash"; e.stateT=0.32; var a=Math.atan2(e.ty-e.y,e.tx-e.x); e.vx=Math.cos(a)*560; e.vy=Math.sin(a)*560; } }
+    else if(e.state==="dash"){ if(e.stateT<=0){ e.state="chase"; e.atkCd=1.1; } }
+  } else if(ai==="charge"){
+    e.stateT-=dt;
+    if(e.state==="chase"){ moveEnemy(e,tgt.x,tgt.y,dt,0.8); if(d<300 && e.atkCd<=0){ e.state="windup"; e.stateT=0.5; e.tx=tgt.x; e.ty=tgt.y; } }
+    else if(e.state==="windup"){ if(e.stateT<=0){ e.state="dash"; e.stateT=0.55; var a2=Math.atan2(e.ty-e.y,e.tx-e.x); e.vx=Math.cos(a2)*520; e.vy=Math.sin(a2)*520; } }
+    else if(e.state==="dash"){ if(e.stateT<=0){ e.state="chase"; e.atkCd=1.5; } }
+  } else if(ai==="shoot"){
+    if(d>260) moveEnemy(e,tgt.x,tgt.y,dt,0.8); else if(d<150) moveEnemy(e, e.x+(e.x-tgt.x), e.y+(e.y-tgt.y), dt, 0.6);
+    if(e.atkCd<=0 && d<430){ enemyShoot(e, tgt, 265, e.atk, e.def.c); e.atkCd=rnd(1.5,2.3); }
+  } else if(ai==="snipe"){
+    if(d>330) moveEnemy(e,tgt.x,tgt.y,dt,0.7);
+    if(e.atkCd<=0 && d<560){ enemyShoot(e, tgt, 380, e.atk, "#ffd94d", 5); e.atkCd=rnd(2.4,3.2); }
+  } else if(ai==="bomb"){
+    moveEnemy(e,tgt.x,tgt.y,dt,1.05);
+    if(d<52 && e.state!=="fuse"){ e.state="fuse"; e.stateT=0.55; }
+    if(e.state==="fuse"){ e.stateT-=dt; if(e.stateT<=0){ e.dead=true; explodeAtPlayers(e.x,e.y,84,e.atk*2.1,e); burst(e.x,e.y,"#ff9a3c",20,220); G.kills++; } }
+  } else if(ai==="summon"){
+    if(d>240) moveEnemy(e,tgt.x,tgt.y,dt,0.7);
+    if(e.atkCd<=0){ e.atkCd=4.2; if(G.enemies.filter(function(x){return !x.dead;}).length<15){ for(var i=0;i<2;i++) spawnEnemy(pickEnemyIdx(Math.max(1,G.floor-4)), e.x+rnd(-40,40), e.y+rnd(-40,40), true); } }
+  } else if(ai==="heal"){
+    var hurt=null;
+    G.enemies.forEach(function(o){ if(o!==e && !o.dead && o.hp<o.maxHp && (!hurt || o.hp/o.maxHp<hurt.hp/hurt.maxHp)) hurt=o; });
+    if(hurt){ if(Math.sqrt(dist2(e.x,e.y,hurt.x,hurt.y))>90) moveEnemy(e,hurt.x,hurt.y,dt); if(e.atkCd<=0){ e.atkCd=1.6; hurt.hp=Math.min(hurt.maxHp, hurt.hp+hurt.maxHp*0.09); burst(hurt.x,hurt.y,"#8affd1",5,80); } }
+    else if(d>200) moveEnemy(e,tgt.x,tgt.y,dt,0.7);
+  } else if(ai==="shield"){
+    if(d>e.r+18) moveEnemy(e,tgt.x,tgt.y,dt);
+    if(e.shield<=0 && e.atkCd<=0){ /* 盾が割れたら少し怒る */ e.spd=e.def.spd*1.35; }
+  } else if(ai==="ghost"){
+    if(d>e.r+14){ var a3=Math.atan2(tgt.y-e.y,tgt.x-e.x); var sp=e.spd*slowMul; e.x+=Math.cos(a3)*sp*dt; e.y+=Math.sin(a3)*sp*dt; }
+    if(e.atkCd<=0 && d<300){ enemyShoot(e,tgt,240,e.atk,"#cfd8ff"); e.atkCd=rnd(2.0,2.8); }
+  } else if(ai==="turret"){
+    if(e.atkCd<=0 && d<470){ enemyShoot(e,tgt,285,e.atk,e.def.c); if(e.def.n.indexOf("砲台")>=0 || e.def.n.indexOf("トーテム")>=0){ setTimeout(function(){},0); enemyShoot(e,tgt,285,e.atk,e.def.c); } e.atkCd=rnd(1.7,2.4); }
+  } else if(ai==="orbit"){
+    var a4=Math.atan2(e.y-tgt.y, e.x-tgt.x)+dt*1.5;
+    var rr=clamp(d, 120, 200);
+    e.x=tgt.x+Math.cos(a4)*rr; e.y=tgt.y+Math.sin(a4)*rr;
+    if(e.atkCd<=0 && d<380){ enemyShoot(e,tgt,270,e.atk,e.def.c); e.atkCd=rnd(1.6,2.2); }
+  } else if(ai==="boss"){
+    updateBoss(e, tgt, dt);
+  }
+  collideWorld(e);
+  /* 接触ダメージ */
+  if(!tgt.decoy){
+    e.touchCd-=dt;
+    if(d < e.r + tgt.r + 2 && e.touchCd<=0){ damagePlayer(tgt, e.atk, e); e.touchCd=0.7; var ka=Math.atan2(tgt.y-e.y,tgt.x-e.x); tgt.vx+=Math.cos(ka)*180; tgt.vy+=Math.sin(ka)*180; }
+  }
+}
+function explodeAtPlayers(x,y,radius,dmg,src){
+  G.players.forEach(function(p){ if(!p.dead && dist2(p.x,p.y,x,y)<radius*radius) damagePlayer(p, dmg, src); });
+  G.shake=Math.max(G.shake,6);
+}
+
+/* ---------------- boss patterns ---------------- */
+function bossShoot(e, ang, spd, dmg, col){
+  G.projs.push({kind:"eshot", x:e.x, y:e.y, vx:Math.cos(ang)*spd, vy:Math.sin(ang)*spd, r:7, t:0, friendly:false, dmg:dmg, col:col||e.bossDef.c, from:e});
+}
+function updateBoss(e, tgt, dt){
+  var pats=e.bossDef.pats;
+  if(pats.indexOf("all")>=0) pats=["jump","summon","barrage","spiral","charge","ring","zap","dash","shield","spray","teleport","freeze"];
+  e.patT-=dt;
+  /* 基本: ゆっくり接近 */
+  var d=Math.sqrt(dist2(e.x,e.y,tgt.x,tgt.y));
+  e.stateT-=dt;
+  if(e.state==="dash"){ if(e.stateT<=0) e.state="boss"; }
+  else if(e.state==="windup"){ if(e.stateT<=0){ e.state="dash"; e.stateT=0.5; var a=Math.atan2(e.ty-e.y,e.tx-e.x); e.vx=Math.cos(a)*600; e.vy=Math.sin(a)*600; } }
+  else if(d>e.r+30) moveEnemy(e, tgt.x, tgt.y, dt, 0.9);
+  /* 盾フェイズ */
+  if(pats.indexOf("shield")>=0 && e.shield<=0 && e.hp<e.maxHp*0.55 && !e.shieldUsed){ e.shield=e.shieldMax; e.shieldUsed=true; toast("🛡 ボスが盾を張った！",1400); }
+  if(e.patT>0) return;
+  var pat=pick(pats);
+  var baseA=Math.atan2(tgt.y-e.y, tgt.x-e.x);
+  if(pat==="jump"){ e.x=clamp(tgt.x+rnd(-40,40),60,WORLD.w-60); e.y=clamp(tgt.y+rnd(-40,40),60,WORLD.h-60); explodeAtPlayers(e.x,e.y,110,e.atk*1.5,e); burst(e.x,e.y,e.bossDef.c,24,240); G.shake=10; e.patT=2.6; }
+  else if(pat==="charge" || pat==="dash"){ e.state="windup"; e.stateT=0.55; e.tx=tgt.x; e.ty=tgt.y; e.patT=2.4; }
+  else if(pat==="summon"){ var n=irnd(2,4); for(var i=0;i<n;i++) spawnEnemy(pickEnemyIdx(G.floor), e.x+rnd(-90,90), e.y+rnd(-90,90), false); e.patT=5; }
+  else if(pat==="barrage"){ for(var j=0;j<7;j++) bossShoot(e, baseA+rnd(-0.4,0.4), 300, e.atk*0.8); e.patT=1.8; }
+  else if(pat==="spray"){ for(var k=0;k<10;k++) bossShoot(e, baseA+(k-5)*0.16, 270, e.atk*0.7); e.patT=2.2; }
+  else if(pat==="spiral"){ e.spiralA=(e.spiralA||0)+0.7; for(var m=0;m<4;m++) bossShoot(e, e.spiralA+m*Math.PI/2, 235, e.atk*0.7); e.patT=0.55; }
+  else if(pat==="ring"){ explodeAtPlayers(e.x,e.y,150,e.atk*0.9,e); for(var q=0;q<12;q++) bossShoot(e, q/12*Math.PI*2, 215, e.atk*0.65); G.shake=8; e.patT=3; }
+  else if(pat==="zap"){ G.players.forEach(function(p){ if(!p.dead){ G.projs.push({kind:"zapmark", x:p.x, y:p.y, vx:0, vy:0, r:34, t:0, friendly:false, dmg:e.atk*1.5, col:"#ffe14d", from:e, delay:0.8}); } }); e.patT=3.2; }
+  else if(pat==="teleport"){ e.x=clamp(tgt.x+rnd(-160,160),60,WORLD.w-60); e.y=clamp(tgt.y+rnd(-160,160),60,WORLD.h-60); burst(e.x,e.y,e.bossDef.c,18,200); e.patT=2.4; }
+  else if(pat==="freeze"){ G.players.forEach(function(p){ if(!p.dead) p.slowT=Math.max(p.slowT,1.6); }); for(var z=0;z<8;z++) bossShoot(e, baseA+(z-4)*0.22, 250, e.atk*0.7, "#aee9ff"); e.patT=2.8; }
+  else { e.patT=2; }
+}
+function onBossDown(e){
+  toast("👑 ボス撃破！", 2400);
+  G.players.forEach(function(p){ if(!p.dead){ p.ep+=3; } });
+}
+
+/* ---------------- projectiles ---------------- */
+function updateProjs(dt){
+  for(var i=G.projs.length-1;i>=0;i--){
+    var pr=G.projs[i]; pr.t+=dt;
+    if(pr.kind==="zapmark"){
+      if(pr.t>=pr.delay){ burst(pr.x,pr.y,"#ffe14d",14,200); explodeAtPlayers(pr.x,pr.y,pr.r,pr.dmg,pr.from); G.projs.splice(i,1); }
+      continue;
+    }
+    pr.x+=pr.vx*dt; pr.y+=pr.vy*dt;
+    if(pr.x<-30||pr.x>WORLD.w+30||pr.y<-30||pr.y>WORLD.h+30){ G.projs.splice(i,1); continue; }
+    if(pr.kind==="decoy"){ if(pr.t>pr.life) G.projs.splice(i,1); continue; }
+    if(pr.kind==="orb"){
+      var np=null, nd=1e12;
+      G.players.forEach(function(p){ if(p.dead) return; var d=dist2(pr.x,pr.y,p.x,p.y); if(d<nd){ nd=d; np=p; } });
+      if(np){ if(nd<200*200){ var a=Math.atan2(np.y-pr.y,np.x-pr.x); pr.x+=Math.cos(a)*260*dt; pr.y+=Math.sin(a)*260*dt; } if(nd<26*26){ healPlayer(np, pr.heal, "💚"); G.projs.splice(i,1); } }
+      if(pr.t>20) G.projs.splice(i,1);
+      continue;
+    }
+    if(pr.kind==="arrow"){
+      if(pr.y>=pr.ty-6){ explodeAt(pr.x, pr.ty, 40, pr.dmg, pr.from, null); G.projs.splice(i,1); }
+      continue;
+    }
+    if(pr.friendly){
+      var hit=false;
+      G.enemies.forEach(function(e){ if(!e.dead && dist2(pr.x,pr.y,e.x,e.y)<(pr.r+e.r)*(pr.r+e.r)){ damageEnemy(e, pr.dmg||10, pr.from, {kb:60}); hit=true; } });
+      if(hit) G.projs.splice(i,1);
+    } else {
+      var hit2=false;
+      G.players.forEach(function(p){ if(!p.dead && dist2(pr.x,pr.y,p.x,p.y)<(pr.r+p.r)*(pr.r+p.r)){ damagePlayer(p, pr.dmg, pr.from); hit2=true; } });
+      if(hit2) G.projs.splice(i,1);
+    }
+  }
+}
+
+/* ---------------- main update ---------------- */
+function update(dt){
+  if(!G || G.over) return;
+  G.time+=dt;
+  if(G.slowmoT>0) G.slowmoT-=dt;
+  /* スポーン */
+  if(G.phase==="combat"){
+    for(var i=G.spawnQueue.length-1;i>=0;i--){
+      G.spawnQueue[i].delay-=dt;
+      if(G.spawnQueue[i].delay<=0){
+        if(G.enemies.filter(function(e){return !e.dead;}).length<16) { spawnEnemy(G.spawnQueue[i].typeIdx); G.spawnQueue.splice(i,1); }
+      }
+    }
+  }
+  /* プレイヤー */
+  G.players.forEach(function(p){
+    if(p.dead) return;
+    var inp=p.input, s=p.stats;
+    if(p.atkCd>0)p.atkCd-=dt; if(p.rollCd>0)p.rollCd-=dt; if(p.potCd>0)p.potCd-=dt; if(p.artCd>0)p.artCd-=dt;
+    if(p.swingT>0)p.swingT-=dt; if(p.buffT>0)p.buffT-=dt; if(p.hasteT>0)p.hasteT-=dt; if(p.slowT>0)p.slowT-=dt;
+    if(s.regen>0) p.hp=clamp(p.hp+s.regen*dt, 0, p.maxHp);
+    var moveSpd=s.spd*(p.hasteT>0?1.3:1)*(p.slowT>0?0.55:1);
+    if(p.rollT>0){
+      p.rollT-=dt;
+      p.x+=p.rollVx*dt; p.y+=p.rollVy*dt;
+    } else {
+      var mx=inp.mx, my=inp.my;
+      var ml=Math.sqrt(mx*mx+my*my);
+      if(ml>1){ mx/=ml; my/=ml; }
+      p.x+=mx*moveSpd*dt; p.y+=my*moveSpd*dt;
+      if(ml>0.15) p.face=Math.atan2(my,mx);
+      p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=Math.pow(0.0005,dt); p.vy*=Math.pow(0.0005,dt);
+      if(inp.roll && p.rollCd<=0){
+        p.rollCd=0.85*s.rollCdMul; p.rollT=0.26;
+        var ra=ml>0.15? Math.atan2(my,mx) : p.face;
+        p.rollVx=Math.cos(ra)*640; p.rollVy=Math.sin(ra)*640;
+      }
+      if(inp.atk && p.atkCd<=0) playerAttack(p);
+      if(inp.art){ useArtifact(p); }
+      if(inp.pot){ usePotion(p); }
+    }
+    collideWorld(p);
+    /* リモート入力は単発消費 */
+    if(p.remote){ p.input.roll=false; p.input.art=false; p.input.pot=false; }
+  });
+  /* 敵 */
+  G.enemies=G.enemies.filter(function(e){ return !e.dead || e.boss; });
+  G.enemies.forEach(function(e){ updateEnemy(e, dt); });
+  G.enemies=G.enemies.filter(function(e){ return !e.dead; });
+  updateProjs(dt);
+  /* パーティクル・ダメ数字 */
+  for(var j=G.parts.length-1;j>=0;j--){ var pt=G.parts[j]; pt.t+=dt; pt.x+=pt.vx*dt; pt.y+=pt.vy*dt; pt.vx*=0.92; pt.vy*=0.92; if(pt.t>pt.life) G.parts.splice(j,1); }
+  for(var k=G.dmgNums.length-1;k>=0;k--){ var dn=G.dmgNums[k]; dn.t+=dt; dn.y-=34*dt; if(dn.t>0.85) G.dmgNums.splice(k,1); }
+  if(G.shake>0) G.shake=Math.max(0, G.shake-30*dt);
+  /* フロアクリア判定 */
+  if(G.phase==="combat" && G.spawnQueue.length===0 && G.enemies.length===0){
+    onFloorClear();
+  }
+  /* カメラ */
+  var lp=localPlayer();
+  if(lp){ G.cam.x=clamp(lp.x-CVW/2, 0, Math.max(0, WORLD.w-CVW)); G.cam.y=clamp(lp.y-CVH/2, 0, Math.max(0, WORLD.h-CVH)); }
+}
+function onFloorClear(){
+  G.phase="reward";
+  var isFinal = G.floor>=MODES[G.mode].floors;
+  G.players.forEach(function(p){ p.ep+=Math.max(1, Math.round(1*p.stats.epGain)); });
+  if(isFinal){ endRun(true); return; }
+  /* 各プレイヤーに3択生成 */
+  G.rewardFor={};
+  G.players.forEach(function(p){ G.rewardFor[p.id]=genChoices(p); });
+  if(NET.role==="host"){
+    NET.conns.forEach(function(c){ if(c.open){ var rp=G.players[c.pid]; if(rp) sendTo(c, {t:"choices", list:G.rewardFor[rp.id]}); } });
+  }
+  if(NET.role!=="guest" && !window.__TESTING) showReward(localPlayer());
+  updateHUD();
+}
+function genChoices(p){
+  var f=G.floor, mode=G.mode, luck=p.stats? p.stats.luck:0;
+  var out=[];
+  var kinds=shuffle(["w","a","f","w","a","heal","ep","f"].slice());
+  var used={};
+  for(var i=0;i<3;i++){
+    var kind=kinds[i];
+    if(kind==="w") out.push({kind:"w", item:makeWeapon(f, mode, luck)});
+    else if(kind==="a") out.push({kind:"a", item:makeArmor(f, mode, luck)});
+    else if(kind==="f") out.push({kind:"f", item:makeArtifact(f, mode, luck)});
+    else if(kind==="heal") out.push({kind:"heal", amt:Math.round(p.maxHp*0.35)});
+    else out.push({kind:"ep", amt:3});
+  }
+  /* ボス階は最低1つレア以上を保証 */
+  if(isBossFloor(f)){
+    var hasHigh=out.some(function(c){ return c.item && c.item.rar>=2; });
+    if(!hasHigh){ var it=makeWeapon(f, mode, luck+0.25); if(it.rar<2){ it.rar=2; } out[0]={kind:"w", item:it}; }
+  }
+  out.forEach(function(c){ if(c.item) dexUnlock(c.item.cat, c.item.defIdx); });
+  return out;
+}
+function applyChoice(p, choice){
+  if(!choice) return;
+  if(choice.kind==="w"){ p.weapon=choice.item; }
+  else if(choice.kind==="a"){ p.armor=choice.item; }
+  else if(choice.kind==="f"){ p.art=choice.item; }
+  else if(choice.kind==="heal"){ p.hp=clamp(p.hp+choice.amt, 0, p.maxHp); }
+  else if(choice.kind==="ep"){ p.ep+=choice.amt; }
+  calcStats(p);
+  if(choice.item) dexUnlock(choice.item.cat, choice.item.defIdx);
+}
+function finishRewardPhase(){
+  hideAllOverlays();
+  nextFloor();
+}
+
+/* ---------------- rendering ---------------- */
+var cv=$("cv"), ctx=cv.getContext("2d");
+var CVW=0, CVH=0, DPR=1;
+function resize(){
+  DPR=Math.min(2, window.devicePixelRatio||1);
+  CVW=window.innerWidth; CVH=window.innerHeight;
+  cv.width=CVW*DPR; cv.height=CVH*DPR;
+}
+window.addEventListener("resize", resize); resize();
+function localPlayer(){
+  if(!G) return null;
+  if(NET.role==="guest") return G.players[NET.myPid] || G.players[0];
+  return G.players[0];
+}
+function drawShape(c, shape, x, y, r, col, flash){
+  c.fillStyle=flash>0? "#ffffff" : col;
+  c.beginPath();
+  if(shape==="sq"){ c.rect(x-r, y-r, r*2, r*2); }
+  else if(shape==="tri"){ c.moveTo(x, y-r*1.2); c.lineTo(x-r*1.1, y+r*0.9); c.lineTo(x+r*1.1, y+r*0.9); c.closePath(); }
+  else if(shape==="dia"){ c.moveTo(x, y-r*1.25); c.lineTo(x+r, y); c.lineTo(x, y+r*1.25); c.lineTo(x-r, y); c.closePath(); }
+  else if(shape==="star"){ for(var i=0;i<10;i++){ var a=-Math.PI/2+i*Math.PI/5, rr=(i%2===0)? r*1.25 : r*0.55; var px=x+Math.cos(a)*rr, py=y+Math.sin(a)*rr; if(i===0)c.moveTo(px,py); else c.lineTo(px,py); } c.closePath(); }
+  else if(shape==="boss"){ for(var j=0;j<6;j++){ var a2=j*Math.PI/3+0.3; var px2=x+Math.cos(a2)*r, py2=y+Math.sin(a2)*r; if(j===0)c.moveTo(px2,py2); else c.lineTo(px2,py2); } c.closePath(); }
+  else { c.arc(x, y, r, 0, Math.PI*2); }
+  c.fill();
+  c.fillStyle="rgba(0,0,0,.35)";
+  c.beginPath(); c.arc(x-r*0.3, y-r*0.25, r*0.22, 0, Math.PI*2); c.arc(x+r*0.3, y-r*0.25, r*0.22, 0, Math.PI*2); c.fill();
+}
+function render(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle="#0a0c16"; ctx.fillRect(0,0,CVW,CVH);
+  if(!G) return;
+  var cam=G.cam;
+  var sx=(G.shake>0? rnd(-G.shake,G.shake):0), sy=(G.shake>0? rnd(-G.shake,G.shake):0);
+  ctx.save(); ctx.translate(-cam.x+sx, -cam.y+sy);
+  /* 床 */
+  var fl=G.floor;
+  var hue=[["#171a2e","#1b1f38"],["#1c1626","#221a30"],["#12202a","#162834"],["#241722","#2c1b2c"],["#201a12","#2a2116"]][Math.floor(fl/10)%5];
+  ctx.fillStyle=hue[0]; ctx.fillRect(0,0,WORLD.w,WORLD.h);
+  ctx.fillStyle=hue[1];
+  var ts=64;
+  for(var gx=0;gx<WORLD.w/ts;gx++) for(var gy=0;gy<WORLD.h/ts;gy++){ if((gx+gy)%2===0) ctx.fillRect(gx*ts, gy*ts, ts, ts); }
+  /* 壁 */
+  ctx.strokeStyle="#e8b64c"; ctx.lineWidth=5; ctx.strokeRect(4,4,WORLD.w-8,WORLD.h-8);
+  ctx.strokeStyle="rgba(232,182,76,.25)"; ctx.lineWidth=14; ctx.strokeRect(10,10,WORLD.w-20,WORLD.h-20);
+  /* 障害物 */
+  G.obstacles.forEach(function(ob){ ctx.fillStyle="#2c3157"; ctx.fillRect(ob.x,ob.y,ob.w,ob.h); ctx.fillStyle="#3a4070"; ctx.fillRect(ob.x,ob.y,ob.w,6); ctx.strokeStyle="#12142a"; ctx.strokeRect(ob.x,ob.y,ob.w,ob.h); });
+  /* 落雷マーカー */
+  G.projs.forEach(function(pr){ if(pr.kind==="zapmark"){ ctx.strokeStyle="rgba(255,225,77,.8)"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(pr.x,pr.y,pr.r,0,Math.PI*2); ctx.stroke(); ctx.fillStyle="rgba(255,225,77,.15)"; ctx.fill(); } });
+  /* オーブ・デコイ・矢 */
+  G.projs.forEach(function(pr){
+    if(pr.kind==="orb"){ ctx.fillStyle="#7dff9a"; ctx.beginPath(); ctx.arc(pr.x,pr.y,pr.r,0,Math.PI*2); ctx.fill(); ctx.fillStyle="#fff"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("✚", pr.x, pr.y+3.5); }
+    else if(pr.kind==="decoy"){ ctx.globalAlpha=0.75; drawShape(ctx,"blob",pr.x,pr.y,pr.r,pr.col,0); ctx.globalAlpha=1; }
+    else if(pr.kind==="arrow"){ ctx.fillStyle="#ffe9a3"; ctx.beginPath(); ctx.arc(pr.x,pr.y,pr.r,0,Math.PI*2); ctx.fill(); }
+    else if(pr.kind==="eshot"){ ctx.fillStyle=pr.col; ctx.beginPath(); ctx.arc(pr.x,pr.y,pr.r,0,Math.PI*2); ctx.fill(); ctx.fillStyle="rgba(255,255,255,.6)"; ctx.beginPath(); ctx.arc(pr.x,pr.y,pr.r*0.45,0,Math.PI*2); ctx.fill(); }
+  });
+  /* 敵 */
+  G.enemies.forEach(function(e){
+    if(e.state==="windup"){ ctx.strokeStyle="rgba(255,80,80,.75)"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+7+Math.sin(G.time*30)*2,0,Math.PI*2); ctx.stroke(); }
+    drawShape(ctx, e.def.s, e.x, e.y, e.r, e.def.c, e.flash);
+    if(e.frozenT>0){ ctx.fillStyle="rgba(174,233,255,.5)"; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+2,0,Math.PI*2); ctx.fill(); }
+    if(e.shield>0){ ctx.strokeStyle="rgba(174,233,255,.85)"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+5,0,Math.PI*2); ctx.stroke(); }
+    if(e.boss){ ctx.font="20px serif"; ctx.textAlign="center"; ctx.fillText("👑", e.x, e.y-e.r-16); }
+    /* HPバー */
+    var w=Math.max(30, e.r*2);
+    ctx.fillStyle="rgba(0,0,0,.6)"; ctx.fillRect(e.x-w/2, e.y-e.r-11, w, 5);
+    ctx.fillStyle=e.boss? "#ff3b6b" : "#e5484d"; ctx.fillRect(e.x-w/2, e.y-e.r-11, w*clamp(e.hp/e.maxHp,0,1), 5);
+  });
+  /* プレイヤー */
+  G.players.forEach(function(p){
+    if(p.dead){ ctx.globalAlpha=0.35; }
+    /* 影 */
+    ctx.fillStyle="rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(p.x, p.y+p.r-2, p.r, p.r*0.4, 0, 0, Math.PI*2); ctx.fill();
+    if(p.rollT>0){ ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(G.time*28); ctx.fillStyle=p.color; ctx.fillRect(-p.r,-p.r,p.r*2,p.r*2); ctx.restore(); }
+    else drawShape(ctx, "blob", p.x, p.y, p.r, p.color, 0);
+    /* 武器の振り */
+    if(p.swingT>0 && p.weapon){
+      var wt=WTYPES[WEAPONS[p.weapon.defIdx].t], s=p.stats;
+      var prog=1-p.swingT/0.16;
+      var ang=p.face + (prog-0.5)*s.arc*p.swingSide;
+      ctx.strokeStyle="rgba(255,255,255,.85)"; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.moveTo(p.x+Math.cos(ang)*10, p.y+Math.sin(ang)*10); ctx.lineTo(p.x+Math.cos(ang)*s.range*0.85, p.y+Math.sin(ang)*s.range*0.85); ctx.stroke();
+      ctx.strokeStyle="rgba(255,255,255,.25)"; ctx.lineWidth=10;
+      ctx.beginPath(); ctx.arc(p.x, p.y, s.range*0.8, p.face-s.arc/2*p.swingSide, p.face+s.arc/2*p.swingSide, p.swingSide<0); ctx.stroke();
+    }
+    /* 向きの目 */
+    ctx.fillStyle="#10101c"; ctx.beginPath(); ctx.arc(p.x+Math.cos(p.face)*6-3, p.y+Math.sin(p.face)*6, 2.4, 0, Math.PI*2); ctx.arc(p.x+Math.cos(p.face)*6+3, p.y+Math.sin(p.face)*6, 2.4, 0, Math.PI*2); ctx.fill();
+    if(p.shield>0){ ctx.strokeStyle="rgba(174,233,255,.7)"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(p.x,p.y,p.r+6,0,Math.PI*2); ctx.stroke(); }
+    if(p.buffT>0){ ctx.font="13px serif"; ctx.textAlign="center"; ctx.fillText("🚩", p.x, p.y-p.r-20); }
+    ctx.font="bold 11px 'Noto Sans JP'"; ctx.textAlign="center"; ctx.fillStyle="#fff"; ctx.fillText(p.name, p.x, p.y-p.r-8);
+    if(p.dead){ ctx.font="15px serif"; ctx.fillText("💀", p.x, p.y+5); }
+    ctx.globalAlpha=1;
+  });
+  /* パーティクル */
+  G.parts.forEach(function(pt){ ctx.globalAlpha=1-pt.t/pt.life; ctx.fillStyle=pt.col; ctx.beginPath(); ctx.arc(pt.x,pt.y,pt.sz,0,Math.PI*2); ctx.fill(); });
+  ctx.globalAlpha=1;
+  /* ダメージ数字 */
+  ctx.textAlign="center";
+  G.dmgNums.forEach(function(dn){ ctx.globalAlpha=1-dn.t/0.85; ctx.font=(dn.big? "900 19px" : "700 13px")+" 'Noto Sans JP'"; ctx.fillStyle=dn.col; ctx.fillText(dn.txt, dn.x, dn.y); });
+  ctx.globalAlpha=1;
+  ctx.restore();
+  /* ボスバー */
+  if(G.boss && !G.boss.dead){
+    $("bossWrap").style.display="block";
+    $("bossName").textContent="👑 "+G.boss.bossDef.n+(G.boss.cycle>0? " ＋"+G.boss.cycle : "");
+    $("bossBar").style.width=(clamp(G.boss.hp/G.boss.maxHp,0,1)*100)+"%";
+  } else $("bossWrap").style.display="none";
+}
+var lastT=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  var dt=Math.min(0.05, (ts-lastT)/1000||0.016); lastT=ts;
+  var isHostSim = NET.role!=="guest";
+  if(G && !$("scr-game").classList.contains("hidden")){
+    if(isHostSim && !anyOverlayOpen()) update(dt);
+    render();
+    if(isHostSim && NET.role==="host") netTick(dt);
+    if(NET.role==="guest") guestTick(dt);
+    hudTick();
+  }
+}
+requestAnimationFrame(loop);
+function anyOverlayOpen(){
+  return ["ovlReward","ovlEnch","ovlResult"].some(function(id){ return !$(id).classList.contains("hidden"); });
+}
+
+/* ---------------- HUD ---------------- */
+var hudLast=0;
+function hudTick(){
+  var now=performance.now(); if(now-hudLast<120) return; hudLast=now; updateHUD();
+}
+function updateHUD(){
+  if(!G) return;
+  var p=localPlayer(); if(!p) return;
+  $("floorChip").textContent=G.floor+" F / "+MODES[G.mode].floors;
+  $("hpBar").style.width=clamp(p.hp/p.maxHp*100,0,100)+"%";
+  $("hpText").textContent=Math.ceil(p.hp)+" / "+p.maxHp+(p.shield>0? " 🛡"+Math.round(p.shield):"");
+  $("epChip").textContent=p.ep;
+  $("killChip").textContent=G.kills;
+  var gl=$("gearLine");
+  function gchip(it, label){ if(!it) return '<span class="gchip">'+label+' なし</span>'; return '<span class="gchip rc-'+it.rar+'">'+label+' '+esc(itemName(it))+'</span>'; }
+  gl.innerHTML=gchip(p.weapon,"⚔")+gchip(p.armor,"🛡")+gchip(p.art,"🔮");
+  var pl=$("partyLine");
+  if(G.players.length>1){
+    pl.innerHTML=G.players.map(function(q){ return '<span class="pchip" style="border-color:'+q.color+'">'+esc(q.name)+(q.dead?" 💀":"")+'<span class="pbar"><i style="width:'+clamp(q.hp/q.maxHp*100,0,100)+'%"></i></span></span>'; }).join("");
+  } else pl.innerHTML="";
+  /* クールダウン表示 */
+  cdShow("cdArt", p.art? p.artCd : 0, p.art? Math.ceil(p.artCd):"");
+  cdShow("cdPot", p.potCd, Math.ceil(p.potCd));
+}
+function cdShow(id, cd, txt){
+  var el=$(id); if(!el) return;
+  if(cd>0){ el.style.display="flex"; el.textContent=txt; } else el.style.display="none";
+}
+var splashTimer=null;
+function splash(main, sub){
+  $("splashMain").textContent=main; $("splashSub").textContent=sub||"";
+  var sp=$("floorSplash"); sp.style.display="flex";
+  clearTimeout(splashTimer); splashTimer=setTimeout(function(){ sp.style.display="none"; }, 1500);
+}
+/* ---------------- input: touch stick & buttons ---------------- */
+var stickVec={x:0,y:0};
+(function(){
+  var base=$("stickBase"), knob=$("stickKnob"), pid=null;
+  function setKnob(dx,dy){ knob.style.transform="translate(calc(-50% + "+dx+"px), calc(-50% + "+dy+"px))"; }
+  base.addEventListener("pointerdown", function(e){ pid=e.pointerId; base.setPointerCapture(pid); move(e); });
+  base.addEventListener("pointermove", function(e){ if(e.pointerId===pid) move(e); });
+  function end(e){ if(e.pointerId===pid){ pid=null; stickVec.x=0; stickVec.y=0; setKnob(0,0); } }
+  base.addEventListener("pointerup", end); base.addEventListener("pointercancel", end);
+  function move(e){
+    var r=base.getBoundingClientRect();
+    var dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
+    var d=Math.sqrt(dx*dx+dy*dy), max=44;
+    if(d>max){ dx*=max/d; dy*=max/d; }
+    setKnob(dx,dy);
+    stickVec.x=dx/max; stickVec.y=dy/max;
+    if(Math.sqrt(stickVec.x*stickVec.x+stickVec.y*stickVec.y)<0.12){ stickVec.x=0; stickVec.y=0; }
+  }
+})();
+var btnState={atk:false};
+function bindHold(id, on, off){
+  var el=$(id);
+  el.addEventListener("pointerdown", function(e){ e.preventDefault(); on(); });
+  el.addEventListener("pointerup", function(){ off&&off(); });
+  el.addEventListener("pointerleave", function(){ off&&off(); });
+  el.addEventListener("pointercancel", function(){ off&&off(); });
+}
+bindHold("btnAtk", function(){ btnState.atk=true; }, function(){ btnState.atk=false; });
+bindHold("btnRoll", function(){ pressAction("roll"); });
+bindHold("btnArt", function(){ pressAction("art"); });
+bindHold("btnPot", function(){ pressAction("pot"); });
+function pressAction(kind){
+  var p=localPlayer(); if(!p || !G) return;
+  if(NET.role==="guest"){ p.input[kind]=true; return; }
+  if(kind==="roll") p.input.roll=true;
+  if(kind==="art") p.input.art=true;
+  if(kind==="pot") p.input.pot=true;
+}
+/* ローカル入力を毎フレーム合成（solo/host の自キャラ） */
+setInterval(function(){
+  if(!G) return;
+  var p=localPlayer(); if(!p) return;
+  if(NET.role==="guest") return; /* ゲストは guestTick で送信 */
+  var mx=stickVec.x, my=stickVec.y;
+  if(keys["arrowleft"]||keys["a"]) mx-=1;
+  if(keys["arrowright"]||keys["d"]) mx+=1;
+  if(keys["arrowup"]||keys["w"]) my-=1;
+  if(keys["arrowdown"]||keys["s"]) my+=1;
+  p.input.mx=mx; p.input.my=my;
+  p.input.atk=btnState.atk || !!keys["j"] || mouseDown;
+  if(mouseDown && mouseWorld){ p.input.aim=Math.atan2(mouseWorld.y-p.y, mouseWorld.x-p.x); }
+  else if(mx||my) p.input.aim=Math.atan2(my,mx);
+  if(keys[" "]||keys["shift"]) { p.input.roll=true; keys[" "]=false; }
+  else if(p.input.roll && !p.remote) { /* 単発消費は update 側でなくここで */ }
+}, 16);
+/* update後に単発入力を消費するラッパ */
+var _origUpdate=update;
+update=function(dt){
+  _origUpdate(dt);
+  if(G) G.players.forEach(function(p){ if(!p.remote && NET.role!=="guest"){ if(p.input.roll) p.input.roll=false; if(p.input.art) p.input.art=false; if(p.input.pot) p.input.pot=false; } });
+};
+/* ---------------- input: keyboard & mouse ---------------- */
+var keys={}, mouseDown=false, mouseWorld=null;
+window.addEventListener("keydown", function(e){
+  var k=e.key.toLowerCase(); keys[k]=true;
+  if([" ","arrowup","arrowdown","arrowleft","arrowright"].indexOf(k)>=0 && G) e.preventDefault();
+  var p=localPlayer();
+  if(p && G){
+    if(k==="k") pressAction("art");
+    if(k==="l") pressAction("pot");
+    if(k==="shift"||k===" ") p.input.roll=true;
+  }
+});
+window.addEventListener("keyup", function(e){ keys[e.key.toLowerCase()]=false; });
+cv.addEventListener("pointerdown", function(e){ if(e.pointerType==="mouse"){ mouseDown=true; updMouse(e); } });
+window.addEventListener("pointerup", function(){ mouseDown=false; });
+cv.addEventListener("pointermove", function(e){ updMouse(e); });
+function updMouse(e){
+  if(!G) return;
+  var p=localPlayer(); if(!p) return;
+  mouseWorld={ x:e.clientX+G.cam.x, y:e.clientY+G.cam.y };
+}
+
+/* ---------------- reward UI ---------------- */
+function hideAllOverlays(){
+  ["ovlReward","ovlEnch","ovlResult"].forEach(function(id){ $(id).classList.add("hidden"); });
+}
+function statLine(label, val, cur){
+  var d=(cur!==undefined)? val-cur : 0;
+  var cls=d>0? "up" : (d<0? "dn":"");
+  var dtxt=(cur!==undefined && d!==0)? ' <span class="'+cls+'">('+(d>0?"+":"")+Math.round(d)+')</span>' : "";
+  return label+" <b>"+val+"</b>"+dtxt+"<br/>";
+}
+function choiceCardHTML(p, c){
+  if(c.kind==="heal") return '<div class="kind">回復</div><div class="nm">💚 大回復</div><div class="stats">HPを '+c.amt+' 回復する</div><div class="dsc">装備はそのまま。命あっての登塔。</div>';
+  if(c.kind==="ep") return '<div class="kind">資源</div><div class="nm">💜 エンチャントポイント +'+c.amt+'</div><div class="stats">工房でエンチャントの付与・強化に使える</div><div class="dsc">ビルドを磨くための燃料。</div>';
+  var it=c.item;
+  if(it.cat==="w"){
+    var def=WEAPONS[it.defIdx], wt=WTYPES[def.t], cur=p.weapon;
+    var h='<div class="kind">武器 / '+wt.n+'</div><div class="nm">'+esc(def.n)+'</div><div class="rar rc-'+it.rar+'">'+RAR_NAME[it.rar]+'</div><div class="stats">';
+    h+=statLine("⚔ パワー", it.pow, cur? cur.pow:undefined);
+    h+="⚡ 攻撃速度 "+wt.spd+"/秒　📏 リーチ "+Math.round(wt.range)+"<br/>💥 会心 "+wt.crit+"%";
+    h+='</div>';
+    if(it.ench.length) h+='<div class="ench">'+it.ench.map(function(e){ return "✨ "+ENCH_MAP[e.id].n+" Lv"+e.lv; }).join("<br/>")+'</div>';
+    h+='<div class="dsc">'+esc(def.d)+'</div>';
+    if(cur) h+='<div class="vs">現在: '+esc(WEAPONS[cur.defIdx].n)+'（パワー'+cur.pow+' / '+RAR_NAME[cur.rar]+'）</div>';
+    return h;
+  }
+  if(it.cat==="a"){
+    var def2=ARMORS[it.defIdx], cur2=p.armor;
+    var h2='<div class="kind">防具</div><div class="nm">'+esc(def2.n)+'</div><div class="rar rc-'+it.rar+'">'+RAR_NAME[it.rar]+'</div><div class="stats">';
+    h2+=statLine("❤ HP", it.hp, cur2? cur2.hp:undefined);
+    h2+=statLine("🛡 防御", it.def, cur2? cur2.def:undefined);
+    h2+=statLine("👟 移動", (it.spd>0?"+":"")+it.spd+"%", cur2? cur2.spd:undefined);
+    h2+='</div>';
+    if(it.ench.length) h2+='<div class="ench">'+it.ench.map(function(e){ return "✨ "+ENCH_MAP[e.id].n+" Lv"+e.lv; }).join("<br/>")+'</div>';
+    h2+='<div class="dsc">'+esc(def2.d)+'</div>';
+    if(cur2) h2+='<div class="vs">現在: '+esc(ARMORS[cur2.defIdx].n)+'（HP'+cur2.hp+' / 防御'+cur2.def+' / '+RAR_NAME[cur2.rar]+'）</div>';
+    return h2;
+  }
+  var def3=ARTS[it.defIdx], cur3=p.art;
+  var h3='<div class="kind">アーティファクト（1枠）</div><div class="nm">'+esc(def3.n)+'</div><div class="rar rc-'+it.rar+'">'+RAR_NAME[it.rar]+'</div><div class="stats">';
+  if(it.pow>0) h3+=statLine("💪 効果量", it.pow, cur3? cur3.pow:undefined);
+  h3+="⏱ クールダウン "+it.cd+"秒</div>";
+  h3+='<div class="dsc">'+esc(def3.d)+'</div>';
+  if(cur3) h3+='<div class="vs">現在: '+esc(ARTS[cur3.defIdx].n)+'（'+RAR_NAME[cur3.rar]+'）</div>';
+  return h3;
+}
+var myChoices=null, myPicked=false;
+function showReward(p){
+  if(!p) return;
+  myChoices=G.rewardFor[p.id]; myPicked=false;
+  if(!myChoices) return;
+  $("rewardTitle").textContent = isBossFloor(G.floor)? "👑 ボス撃破！ 報酬を選ぼう" : "🎁 "+G.floor+" F クリア！ 報酬を選ぼう";
+  $("epNow").textContent=p.ep;
+  var grid=$("choiceGrid"); grid.innerHTML="";
+  myChoices.forEach(function(c, i){
+    var b=document.createElement("button");
+    b.className="itemCard"+(c.item? " rar-"+c.item.rar : "");
+    b.innerHTML=choiceCardHTML(p, c);
+    b.addEventListener("click", function(){ pickChoice(i); });
+    grid.appendChild(b);
+  });
+  $("ovlReward").classList.remove("hidden");
+}
+function pickChoice(i){
+  if(myPicked) return; myPicked=true;
+  var p=localPlayer(); if(!p) return;
+  var c=myChoices[i];
+  if(NET.role==="guest"){ sendToHost({t:"pick", idx:i}); $("ovlReward").classList.add("hidden"); toast("選択を送信。仲間の選択を待っています…",1800); return; }
+  applyChoice(p, c);
+  p.rewardDone=true;
+  $("ovlReward").classList.add("hidden");
+  afterPickCheck();
+}
+$("btnSkipReward").addEventListener("click", function(){
+  if(myPicked) return; myPicked=true;
+  var p=localPlayer(); if(!p) return;
+  if(NET.role==="guest"){ sendToHost({t:"pick", idx:-1}); $("ovlReward").classList.add("hidden"); return; }
+  healPlayer(p, Math.round(p.maxHp*0.12));
+  p.rewardDone=true;
+  $("ovlReward").classList.add("hidden");
+  afterPickCheck();
+});
+function afterPickCheck(){
+  if(NET.role==="host" || NET.role==="solo"){
+    if(G.players.every(function(p){ return p.rewardDone || p.permaDead; })){
+      G.players.forEach(function(p){ p.rewardDone=false; });
+      finishRewardPhase();
+    } else {
+      toast("仲間の選択を待っています…", 1500);
+    }
+  }
+}
+$("btnOpenEnch").addEventListener("click", function(){ openEnchant(); });
+
+/* ---------------- enchant workshop ---------------- */
+var enchReturnToReward=false;
+function openEnchant(){
+  enchReturnToReward = !$("ovlReward").classList.contains("hidden");
+  renderEnchant();
+  $("ovlEnch").classList.remove("hidden");
+}
+function closeEnchant(){
+  $("ovlEnch").classList.add("hidden");
+  if(enchReturnToReward && NET.role!=="guest"){ var p=localPlayer(); if(p && G && G.phase==="reward" && !myPicked) $("ovlReward").classList.remove("hidden"); }
+  enchReturnToReward=false;
+}
+$("btnCloseEnch").addEventListener("click", closeEnchant);
+$("btnEnchHud").addEventListener("click", function(){ if(G && !G.over) openEnchant(); });
+function renderEnchant(){
+  var p=localPlayer(); if(!p) return;
+  $("enchEp").textContent=p.ep;
+  var body=$("enchBody"); body.innerHTML="";
+  [["weapon","⚔ 武器"],["armor","🛡 防具"]].forEach(function(pair){
+    var key=pair[0], it=p[key];
+    if(!it) return;
+    var defName=itemName(it);
+    var row=document.createElement("div"); row.className="enchRow";
+    var h='<div class="ttl">'+pair[1]+'：<span class="rc-'+it.rar+'">'+esc(defName)+'</span>（'+RAR_NAME[it.rar]+'）</div>';
+    it.ench.forEach(function(e, ei){
+      var ed=ENCH_MAP[e.id];
+      h+='<div class="one"><span>✨ '+ed.n+' Lv'+e.lv+'<span style="color:var(--dim)"> ― '+esc(ed.d)+'</span></span>'+(e.lv<3? '<button class="btn small" data-up="'+key+':'+ei+'">強化 2EP</button>' : '<span style="color:var(--gold2)">MAX</span>')+'</div>';
+    });
+    if(it.ench.length<3) h+='<div class="one"><span style="color:var(--dim)">空きスロット（'+(3-it.ench.length)+'）</span><button class="btn small" data-add="'+key+'">＋ ランダム付与 3EP</button></div>';
+    else h+='<div class="one"><span style="color:var(--dim)">スロット満杯（付け替えは強化のみ）</span></div>';
+    row.innerHTML=h;
+    body.appendChild(row);
+  });
+  body.querySelectorAll("[data-up]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var parts=b.getAttribute("data-up").split(":"); enchOp({op:"up", slot:parts[0], idx:parseInt(parts[1],10)});
+    });
+  });
+  body.querySelectorAll("[data-add]").forEach(function(b){
+    b.addEventListener("click", function(){ enchOp({op:"add", slot:b.getAttribute("data-add")}); });
+  });
+}
+function enchOp(op){
+  if(NET.role==="guest"){ sendToHost({t:"ench", op:op}); setTimeout(renderEnchant, 350); return; }
+  var p=localPlayer(); if(!p) return;
+  var it=p[op.slot]; if(!it) return;
+  if(op.op==="up"){
+    var e=it.ench[op.idx]; if(!e || e.lv>=3) return;
+    if(p.ep<2){ toast("EPが足りない！",1200); return; }
+    p.ep-=2; e.lv++;
+    toast("✨ "+ENCH_MAP[e.id].n+" が Lv"+e.lv+" に！",1400);
+  } else {
+    if(it.ench.length>=3) return;
+    if(p.ep<3){ toast("EPが足りない！",1200); return; }
+    var target = it.cat==="w"? "w":"a";
+    var pool=ENCHS.filter(function(x){ return x.t===target && !it.ench.some(function(o){ return o.id===x.id; }); });
+    if(!pool.length) return;
+    p.ep-=3; var ne=pick(pool); it.ench.push({id:ne.id, lv:1});
+    toast("✨ 新エンチャント「"+ne.n+"」を付与！",1600);
+  }
+  calcStats(p); renderEnchant(); updateHUD();
+  if(NET.role==="host") broadcastState(true);
+}
+
+/* ---------------- run end & records ---------------- */
+function endRun(cleared){
+  if(!G || G.over) return;
+  G.over=true; G.clear=cleared;
+  var mode=G.mode;
+  var rec=SAVE.records[mode] || {best:0, clear:false, kills:0, runs:0};
+  rec.best=Math.max(rec.best, G.floor);
+  rec.kills+=G.kills; rec.runs++; if(cleared) rec.clear=true;
+  SAVE.records[mode]=rec; SAVE.runs++; storeSave();
+  if(NET.role==="host") broadcast({t:"gameover", clear:cleared, floor:G.floor, kills:G.kills});
+  showResult(cleared);
+}
+function showResult(cleared){
+  hideAllOverlays();
+  $("resultTitle").textContent = cleared? "🏆 TOWER CLEAR!" : "💀 GAME OVER";
+  $("resultTitle").style.color = cleared? "#ffdf8a" : "#ff8a8a";
+  $("resultSub").textContent = cleared? MODES[G.mode].label+" を制覇した！" : G.floor+" 階で力尽きた…";
+  $("resultStats").innerHTML =
+    "到達階: <b>"+G.floor+" F</b> / "+MODES[G.mode].floors+" F<br/>"+
+    "討伐数: <b>"+G.kills+"</b><br/>"+
+    "ベスト記録: <b>"+(SAVE.records[G.mode]? SAVE.records[G.mode].best:0)+" F</b>"+(SAVE.records[G.mode]&&SAVE.records[G.mode].clear? " 👑クリア済":"");
+  $("ovlResult").classList.remove("hidden");
+}
+$("btnRetry").addEventListener("click", function(){
+  $("ovlResult").classList.add("hidden");
+  if(NET.role==="guest"){ toast("ホストの再開を待っています",1500); return; }
+  startFreshRun(G? G.mode : selMode);
+});
+$("btnToTitle").addEventListener("click", function(){ backToTitle(); });
+$("btnQuit").addEventListener("click", function(){ backToTitle(); });
+function backToTitle(){
+  hideAllOverlays();
+  if(NET.role==="host") broadcast({t:"toTitle"});
+  G=null;
+  document.body.classList.remove("playing");
+  $("scr-game").classList.add("hidden");
+  $("scr-title").classList.remove("hidden");
+  renderRecords();
+}
+function startFreshRun(mode){
+  hideAllOverlays();
+  var players;
+  if(NET.role==="host"){
+    players=[newPlayer(0, NET.myName, PCOLORS[0])];
+    NET.conns.forEach(function(c, i){ if(c.open){ var p=newPlayer(c.pid, c.pname||("P"+(c.pid+1)), PCOLORS[c.pid%4]); p.remote=true; players.push(p); c.pidRef=p; } });
+    players.sort(function(a,b){ return a.id-b.id; });
+  } else {
+    players=[newPlayer(0, "勇者", PCOLORS[0])];
+  }
+  $("scr-title").classList.add("hidden");
+  $("scr-game").classList.remove("hidden");
+  document.body.classList.add("playing");
+  armRotateHint();
+  startRun(mode, players);
+  if(NET.role==="host") broadcast({t:"start", mode:mode, names:players.map(function(p){ return p.name; })});
+}
+/* ---------------- title wiring ---------------- */
+var selMode="t30";
+$("modeGrid").addEventListener("click", function(e){
+  var b=e.target.closest(".modeCard"); if(!b) return;
+  selMode=b.getAttribute("data-mode");
+  document.querySelectorAll(".modeCard").forEach(function(c){ c.classList.toggle("sel", c===b); });
+});
+function renderRecords(){
+  var h="";
+  ["t30","t60","t100"].forEach(function(m){
+    var r=SAVE.records[m];
+    h+="🏰 "+MODES[m].label+": "+(r? ("ベスト <b>"+r.best+"F</b>"+(r.clear? " 👑クリア":"")+" / 討伐 <b>"+r.kills+"</b> / 挑戦 "+r.runs+"回") : "未挑戦")+"<br/>";
+  });
+  h+="📖 図鑑: 武器 "+Object.keys(SAVE.dex.w).length+"/100　防具 "+Object.keys(SAVE.dex.a).length+"/120　アーティファクト "+Object.keys(SAVE.dex.f).length+"/40　敵 "+Object.keys(SAVE.dex.e).length+"/60　ボス "+Object.keys(SAVE.dex.b).length+"/15";
+  $("recLine").innerHTML=h;
+}
+$("btnSolo").addEventListener("click", function(){ NET.role="solo"; startFreshRun(selMode); });
+$("btnHow").addEventListener("click", function(){ $("ovlHow").classList.remove("hidden"); });
+$("btnCloseHow").addEventListener("click", function(){ $("ovlHow").classList.add("hidden"); });
+renderRecords();
+
+/* ---------------- dex UI ---------------- */
+var dexTab="w";
+var DEX_TABS=[["w","⚔ 武器"],["a","🛡 防具"],["f","🔮 アーティファクト"],["e","👾 敵"],["b","👑 ボス"]];
+$("btnDex").addEventListener("click", function(){ openDex(); });
+$("btnCloseDex").addEventListener("click", function(){ $("ovlDex").classList.add("hidden"); });
+$("btnCloseDexTop").addEventListener("click", function(){ $("ovlDex").classList.add("hidden"); });
+function openDex(){
+  var tabs=$("dexTabs"); tabs.innerHTML="";
+  DEX_TABS.forEach(function(t){
+    var b=document.createElement("button"); b.className="dtab"+(dexTab===t[0]?" sel":""); b.textContent=t[1];
+    b.addEventListener("click", function(){ dexTab=t[0]; openDex(); });
+    tabs.appendChild(b);
+  });
+  var total=Object.keys(SAVE.dex.w).length+Object.keys(SAVE.dex.a).length+Object.keys(SAVE.dex.f).length+Object.keys(SAVE.dex.e).length+Object.keys(SAVE.dex.b).length;
+  $("dexProg").textContent="収集率: "+total+" / 335 種（入手・遭遇で解放）";
+  var grid=$("dexGrid"); grid.innerHTML="";
+  function cell(html, locked, rar){
+    var d=document.createElement("div"); d.className="dexCell"+(locked?" lock":""); if(rar!==undefined) d.style.borderColor="var(--r"+rar+")";
+    d.innerHTML=html; grid.appendChild(d);
+  }
+  if(dexTab==="w"){
+    WEAPONS.forEach(function(w, i){
+      var un=!!SAVE.dex.w[i], wt=WTYPES[w.t];
+      cell(un? '<div class="nm">'+esc(w.n)+'</div><div class="st">'+wt.n+' / 基礎'+w.p+' / 最低'+RAR_NAME[w.tier]+'</div><div class="ds">'+esc(w.d)+'</div>'
+             : '<div class="nm">？？？</div><div class="st">'+wt.n+'</div><div class="ds">未入手</div>', !un, un? w.tier:undefined);
+    });
+  } else if(dexTab==="a"){
+    ARMORS.forEach(function(a, i){
+      var un=!!SAVE.dex.a[i];
+      cell(un? '<div class="nm">'+esc(a.n)+'</div><div class="st">HP+'+a.hp+' / 防御'+a.def+' / 移動'+(a.spd>0?"+":"")+a.spd+'%</div><div class="ds">'+esc(a.d)+'</div>'
+             : '<div class="nm">？？？</div><div class="ds">未入手</div>', !un, un? a.tier:undefined);
+    });
+  } else if(dexTab==="f"){
+    ARTS.forEach(function(a, i){
+      var un=!!SAVE.dex.f[i];
+      cell(un? '<div class="nm">'+esc(a.n)+'</div><div class="st">効果量'+a.p+' / CD'+a.cd+'秒</div><div class="ds">'+esc(a.d)+'</div>'
+             : '<div class="nm">？？？</div><div class="ds">未入手</div>', !un, un? a.tier:undefined);
+    });
+  } else if(dexTab==="e"){
+    ENEMIES.forEach(function(e, i){
+      var un=!!SAVE.dex.e[i];
+      cell(un? '<div class="nm" style="color:'+e.c+'">● '+esc(e.n)+'</div><div class="st">HP'+e.hp+' / 攻'+e.atk+' / '+e.minF+'F〜</div><div class="ds">'+esc(e.d)+'</div>'
+             : '<div class="nm">？？？</div><div class="ds">未遭遇（'+e.minF+'F〜出現）</div>', !un);
+    });
+  } else {
+    BOSSES.forEach(function(b, i){
+      var un=!!SAVE.dex.b[i];
+      cell(un? '<div class="nm" style="color:'+b.c+'">👑 '+esc(b.n)+'</div><div class="st">技: '+b.pats.join("・")+'</div><div class="ds">'+esc(b.d)+'</div>'
+             : '<div class="nm">？？？</div><div class="ds">未遭遇（'+((i+1)*5)+'Fのボス）</div>', !un);
+    });
+  }
+  $("ovlDex").classList.remove("hidden");
+}
+
+/* ---------------- online (PeerJS host-authoritative) ---------------- */
+var NET={ role:"solo", peer:null, conns:[], hostConn:null, code:"", myPid:0, myName:"勇者", seq:0, lastSnap:0, snapAcc:0, ver:"1", started:false };
+var PEER_PREFIX="spectost-dgn-v1-";
+var PEER_CFG={ config:{ iceServers:[ {urls:"stun:stun.l.google.com:19302"}, {urls:"stun:stun1.l.google.com:19302"}, {urls:"turn:openrelay.metered.ca:80", username:"openrelayproject", credential:"openrelayproject"}, {urls:"turn:openrelay.metered.ca:443", username:"openrelayproject", credential:"openrelayproject"} ] } };
+function netLog(msg){
+  var el=$("netLog"); if(!el) return;
+  var t=new Date(); var hh=("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2);
+  el.textContent+="["+hh+"] "+msg+"\n"; el.scrollTop=el.scrollHeight;
+}
+function sendTo(conn, obj){ try{ obj.seq=++NET.seq; conn.send(obj); }catch(e){ netLog("送信失敗: "+e.message); } }
+function broadcast(obj){ NET.conns.forEach(function(c){ if(c.open) sendTo(c, obj); }); }
+function sendToHost(obj){ if(NET.hostConn && NET.hostConn.open) sendTo(NET.hostConn, obj); }
+function genCode(){ var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; var s=""; for(var i=0;i<4;i++) s+=chars[Math.floor(Math.random()*chars.length)]; return s; }
+$("btnHost").addEventListener("click", function(){
+  if(typeof Peer==="undefined"){ toast("通信ライブラリ読込中…少し待って再試行",2000); return; }
+  leaveNet();
+  NET.role="host"; NET.code=genCode(); NET.myPid=0;
+  $("lobbyBox").classList.remove("hidden");
+  $("lobbyCode").textContent=NET.code;
+  netLog("部屋を作成中… コード: "+NET.code);
+  NET.peer=new Peer(PEER_PREFIX+NET.code, PEER_CFG);
+  NET.peer.on("open", function(){ netLog("部屋が開きました。コードを仲間に伝えてね"); refreshLobby(); });
+  NET.peer.on("connection", function(conn){ hostOnConn(conn); });
+  NET.peer.on("error", function(err){ netLog("Peerエラー: "+err.type); if(err.type==="unavailable-id"){ toast("コードが重複しました。もう一度作り直してね",2200); } });
+});
+function hostOnConn(conn){
+  conn.on("open", function(){
+    if(NET.conns.length>=3){ sendTo(conn, {t:"full"}); netLog("満員のため接続を拒否"); return; }
+    conn.pid=NET.conns.length+1; conn.pname="ゲスト"+conn.pid; conn.open=true;
+    NET.conns.push(conn);
+    netLog("接続: ゲスト"+conn.pid+"（バージョン確認中）");
+    sendTo(conn, {t:"hello", ver:NET.ver, pid:conn.pid});
+    refreshLobby();
+  });
+  conn.on("data", function(d){ hostOnData(conn, d); });
+  conn.on("close", function(){
+    conn.open=false; netLog("ゲスト"+conn.pid+" が切断");
+    if(G && conn.pidRef){ conn.pidRef.permaDead=true; conn.pidRef.dead=true; checkGameOver(); }
+    refreshLobby();
+  });
+  conn.on("iceStateChanged", function(st){ netLog("ICE: "+st+"（disconnectedは一時的な揺れとして扱い、切断しません）"); });
+}
+function hostOnData(conn, d){
+  if(!d || !d.t) return;
+  if(d.t==="hello"){
+    conn.pname=d.name||conn.pname;
+    if(d.ver!==NET.ver){ sendTo(conn, {t:"verMismatch", ver:NET.ver}); netLog("⚠ バージョン不一致のゲスト（相手:"+d.ver+"）"); }
+    else netLog("✓ "+conn.pname+" 参加（v"+d.ver+"）");
+    refreshLobby();
+    if(NET.started && G) broadcastState(true);
+  }
+  else if(d.t==="input"){ var p=conn.pidRef; if(p && G){ p.input.mx=d.mx; p.input.my=d.my; p.input.atk=d.atk; if(d.aim!==null && d.aim!==undefined) p.input.aim=d.aim; if(d.roll) p.input.roll=true; if(d.art) p.input.art=true; if(d.pot) p.input.pot=true; } }
+  else if(d.t==="pick"){ var p2=conn.pidRef; if(p2 && G && G.phase==="reward"){ var list=G.rewardFor[p2.id]; if(d.idx>=0 && list && list[d.idx]) applyChoice(p2, list[d.idx]); else if(d.idx<0) healPlayer(p2, Math.round(p2.maxHp*0.12)); p2.rewardDone=true; sendTo(conn, {t:"you", you:serializeYou(p2)}); afterPickCheck(); } }
+  else if(d.t==="ench"){ var p3=conn.pidRef; if(p3){ var savedLocal=localPlayer(); enchOpAs(p3, d.op); sendTo(conn, {t:"you", you:serializeYou(p3)}); } }
+  else if(d.t==="ping"){ sendTo(conn, {t:"pong"}); }
+}
+function enchOpAs(p, op){
+  var it=p[op.slot]; if(!it) return;
+  if(op.op==="up"){ var e=it.ench[op.idx]; if(e && e.lv<3 && p.ep>=2){ p.ep-=2; e.lv++; } }
+  else { if(it.ench.length<3 && p.ep>=3){ var target=it.cat==="w"?"w":"a"; var pool=ENCHS.filter(function(x){ return x.t===target && !it.ench.some(function(o){ return o.id===x.id; }); }); if(pool.length){ p.ep-=3; var ne=pick(pool); it.ench.push({id:ne.id, lv:1}); } } }
+  calcStats(p);
+}
+function refreshLobby(){
+  var n=1+NET.conns.filter(function(c){return c.open;}).length;
+  var h="参加者: "+n+" / 4<br/>・あなた（ホスト）<br/>";
+  NET.conns.forEach(function(c){ if(c.open) h+="・"+esc(c.pname)+"（P"+(c.pid+1)+"）<br/>"; });
+  $("peerList").innerHTML=h;
+  $("btnStartOnline").disabled = NET.conns.filter(function(c){return c.open;}).length<1;
+}
+$("btnStartOnline").addEventListener("click", function(){ NET.started=true; startFreshRun(selMode); });
+$("btnLeaveNet").addEventListener("click", function(){ leaveNet(); $("lobbyBox").classList.add("hidden"); });
+$("btnResend").addEventListener("click", function(){
+  if(NET.role==="host"){ broadcast({t:"hello2"}); if(G) broadcastState(true); NET.conns.forEach(function(c){ if(c.open) sendTo(c,{t:"hello", ver:NET.ver, pid:c.pid}); }); netLog("状態を手動再送しました"); }
+  else if(NET.role==="guest"){ sendToHost({t:"ping"}); netLog("ホストへ再送リクエスト（ping）"); }
+});
+function leaveNet(){
+  try{ if(NET.peer) NET.peer.destroy(); }catch(e){}
+  NET.peer=null; NET.conns=[]; NET.hostConn=null; NET.started=false;
+  if(NET.role!=="solo") NET.role="solo";
+}
+/* ---- guest ---- */
+$("btnJoin").addEventListener("click", function(){
+  if(typeof Peer==="undefined"){ toast("通信ライブラリ読込中…少し待って再試行",2000); return; }
+  var code=($("joinCode").value||"").trim().toUpperCase();
+  if(code.length!==4){ toast("4文字の部屋コードを入れてね",1600); return; }
+  leaveNet();
+  NET.role="guest"; NET.code=code;
+  $("lobbyBox").classList.remove("hidden");
+  $("lobbyCode").textContent=code;
+  $("peerList").innerHTML="ホストに接続中…";
+  $("btnStartOnline").disabled=true;
+  netLog("部屋 "+code+" に接続中…");
+  NET.peer=new Peer(PEER_CFG);
+  NET.peer.on("open", function(){
+    var conn=NET.peer.connect(PEER_PREFIX+code, {reliable:true});
+    NET.hostConn=conn;
+    conn.on("open", function(){ netLog("ホストに接続。バージョン交換中…"); sendTo(conn, {t:"hello", ver:NET.ver, name:"ゲスト"}); });
+    conn.on("data", function(d){ guestOnData(d); });
+    conn.on("close", function(){ netLog("ホストとの接続が閉じました"); toast("ホストが切断しました",2200); });
+    conn.on("iceStateChanged", function(st){ netLog("ICE: "+st+"（一時的な揺れでは切断しません）"); });
+  });
+  NET.peer.on("error", function(err){ netLog("Peerエラー: "+err.type); if(err.type==="peer-unavailable") toast("そのコードの部屋が見つかりません",2200); });
+});
+function guestOnData(d){
+  if(!d || !d.t) return;
+  if(d.t==="hello"){ NET.myPid=d.pid; netLog("✓ 参加OK あなたは P"+(d.pid+1)+"（ホスト v"+d.ver+"）"); $("peerList").innerHTML="接続済み: あなたは P"+(d.pid+1)+"<br/>ホストの開始を待っています…"; }
+  else if(d.t==="verMismatch"){ toast("⚠ バージョンが違います（ホスト: v"+d.ver+"）",3000); netLog("⚠ バージョン不一致"); }
+  else if(d.t==="full"){ toast("部屋が満員です",2000); }
+  else if(d.t==="start"){ guestStart(d); }
+  else if(d.t==="state"){ applyState(d); }
+  else if(d.t==="choices"){ myChoices=d.list; myPicked=false; var p=localPlayer(); if(p){ $("rewardTitle").textContent="🎁 報酬を選ぼう"; $("epNow").textContent=p.ep; var grid=$("choiceGrid"); grid.innerHTML=""; d.list.forEach(function(c,i){ var b=document.createElement("button"); b.className="itemCard"+(c.item? " rar-"+c.item.rar : ""); b.innerHTML=choiceCardHTML(p, c); b.addEventListener("click", function(){ pickChoice(i); }); grid.appendChild(b); }); $("ovlReward").classList.remove("hidden"); } }
+  else if(d.t==="you"){ applyYou(d.you); }
+  else if(d.t==="gameover"){ if(G){ G.over=true; showResult(d.clear); } }
+  else if(d.t==="toTitle"){ backToTitle(); }
+  else if(d.t==="hello2"){ sendToHost({t:"hello", ver:NET.ver, name:"ゲスト"}); }
+}
+function armRotateHint(){
+  var rh=$("rotateHint"); rh.style.display="";
+  setTimeout(function(){ rh.style.display="none"; }, 5000);
+}
+function guestStart(d){
+  var players=d.names.map(function(nm, i){ var p=newPlayer(i, nm, PCOLORS[i%4]); return p; });
+  G=newGame(d.mode, players.length); G.players=players; G.floor=0;
+  players.forEach(function(p){ calcStats(p); });
+  NET.myPid=NET.myPid||0;
+  $("scr-title").classList.add("hidden");
+  $("scr-game").classList.remove("hidden");
+  document.body.classList.add("playing");
+  armRotateHint();
+  netLog("登塔開始！");
+}
+function serializeYou(p){
+  return { hp:p.hp, maxHp:p.maxHp, ep:p.ep, kills:p.kills, weapon:p.weapon, armor:p.armor, art:p.art, dead:p.dead };
+}
+function applyYou(y){
+  var p=localPlayer(); if(!p || !y) return;
+  p.hp=y.hp; p.maxHp=y.maxHp; p.ep=y.ep; p.weapon=y.weapon; p.armor=y.armor; p.art=y.art;
+  calcStats(p); p.hp=y.hp;
+  updateHUD();
+  if(!$("ovlEnch").classList.contains("hidden")) renderEnchant();
+}
+
+/* ---- snapshots ---- */
+function broadcastState(force){
+  if(!G) return;
+  var snap={ t:"state", floor:G.floor, phase:G.phase, kills:G.kills,
+    obs:G.obstacles,
+    pl:G.players.map(function(p){ return {id:p.id, x:Math.round(p.x), y:Math.round(p.y), hp:Math.round(p.hp), maxHp:p.maxHp, face:Math.round(p.face*100)/100, dead:p.dead, shield:Math.round(p.shield), swing:p.swingT>0?1:0, name:p.name}; }),
+    en:G.enemies.map(function(e){ return {id:e.id, x:Math.round(e.x), y:Math.round(e.y), hp:Math.round(e.hp), maxHp:Math.round(e.maxHp), boss:e.boss?1:0, type:e.type, bdef:e.boss? BOSSES.indexOf(e.bossDef):-1, shield:Math.round(e.shield||0)}; }),
+    pr:G.projs.filter(function(p){ return p.kind==="eshot"||p.kind==="orb"; }).map(function(p){ return {k:p.kind, x:Math.round(p.x), y:Math.round(p.y), c:p.col||"#7dff9a", r:p.r}; }),
+    boss:G.boss && !G.boss.dead? {hp:G.boss.hp, maxHp:G.boss.maxHp, name:G.boss.bossDef.n} : null
+  };
+  NET.conns.forEach(function(c){
+    if(!c.open) return;
+    sendTo(c, snap);
+    var rp=c.pidRef; if(rp) sendTo(c, {t:"you", you:serializeYou(rp)});
+  });
+}
+function netTick(dt){
+  NET.snapAcc+=dt;
+  if(NET.snapAcc>=0.1){ NET.snapAcc=0; broadcastState(false); }
+}
+function applyState(d){
+  if(!G) return;
+  var floorChanged = d.floor!==G.floor;
+  G.floor=d.floor; G.kills=d.kills; G.obstacles=d.obs||[];
+  if(floorChanged) splash(d.floor+" F", isBossFloor(d.floor)? "⚠ ボス階 ⚠" : "");
+  d.pl.forEach(function(sp){
+    var p=G.players[sp.id]; if(!p) return;
+    p.tx=sp.x; p.ty=sp.y;
+    if(p.x===0 && p.y===0){ p.x=sp.x; p.y=sp.y; }
+    p.hp=sp.hp; p.maxHp=sp.maxHp; p.face=sp.face; p.dead=sp.dead; p.shield=sp.shield; p.swingT=sp.swing? 0.1:0;
+  });
+  var seen={};
+  d.en.forEach(function(se){
+    seen[se.id]=1;
+    var e=G.enemies.find(function(x){ return x.id===se.id; });
+    if(!e){
+      if(se.boss){ var bd=BOSSES[se.bdef]; e={id:se.id, boss:true, bossDef:bd, def:{n:bd.n, ai:"boss", c:bd.c, s:"boss"}, x:se.x, y:se.y, r:bd.sz+8, hp:se.hp, maxHp:se.maxHp, shield:se.shield, flash:0}; }
+      else { var ed=ENEMIES[se.type]; e={id:se.id, boss:false, type:se.type, def:ed, x:se.x, y:se.y, r:ed.sz+4, hp:se.hp, maxHp:se.maxHp, shield:se.shield, flash:0}; }
+      G.enemies.push(e);
+    } else { e.tx=se.x; e.ty=se.y; e.hp=se.hp; e.maxHp=se.maxHp; e.shield=se.shield; }
+  });
+  G.enemies=G.enemies.filter(function(e){ return seen[e.id]; });
+  G.boss=G.enemies.find(function(e){ return e.boss; })||null;
+  G.projs=d.pr.map(function(p){ return {kind:p.k, x:p.x, y:p.y, col:p.c, r:p.r, vx:0, vy:0, t:0, friendly:p.k==="orb"}; });
+  /* 自キャラの位置補間 */
+  G.players.forEach(function(p){ if(p.tx!==undefined){ p.x+=(p.tx-p.x)*0.5; p.y+=(p.ty-p.y)*0.5; } });
+  G.enemies.forEach(function(e){ if(e.tx!==undefined){ e.x+=(e.tx-e.x)*0.55; e.y+=(e.ty-e.y)*0.55; } });
+  updateHUD();
+}
+/* ゲスト入力送信 */
+var guestAcc=0;
+function guestTick(dt){
+  guestAcc+=dt;
+  var p=localPlayer(); if(!p) return;
+  var mx=stickVec.x, my=stickVec.y;
+  if(keys["arrowleft"]||keys["a"]) mx-=1;
+  if(keys["arrowright"]||keys["d"]) mx+=1;
+  if(keys["arrowup"]||keys["w"]) my-=1;
+  if(keys["arrowdown"]||keys["s"]) my+=1;
+  p.input.mx=mx; p.input.my=my;
+  if(guestAcc>=0.066){
+    guestAcc=0;
+    var aim=null;
+    if(mouseDown && mouseWorld) aim=Math.atan2(mouseWorld.y-p.y, mouseWorld.x-p.x);
+    else if(mx||my) aim=Math.atan2(my,mx);
+    sendToHost({t:"input", mx:mx, my:my, atk:btnState.atk||!!keys["j"]||mouseDown, aim:aim, roll:p.input.roll||!!keys[" "], art:p.input.art, pot:p.input.pot});
+    p.input.roll=false; p.input.art=false; p.input.pot=false; keys[" "]=false;
+  }
+}
+
+/* ---------------- self test ---------------- */
+function runSelfTest(){
+  var out=[]; var pass=0, fail=0;
+  function chk(name, cond, extra){ if(cond){ pass++; out.push("✅ "+name+(extra? "（"+extra+"）":"")); } else { fail++; out.push("❌ "+name+(extra? "（"+extra+"）":"")); } }
+  try{
+    chk("武器データ 100種", WEAPONS.length===100, WEAPONS.length+"種");
+    chk("防具データ 120種", ARMORS.length===120, ARMORS.length+"種");
+    chk("アーティファクト 40種", ARTS.length===40, ARTS.length+"種");
+    chk("ザコ敵 60種", ENEMIES.length===60, ENEMIES.length+"種");
+    chk("ボス 15種", BOSSES.length===15, BOSSES.length+"種");
+    chk("エンチャント 30種以上", ENCHS.length>=30, ENCHS.length+"種");
+    var names={}; var dup=false;
+    WEAPONS.concat(ARMORS).concat(ARTS).concat(ENEMIES).concat(BOSSES).forEach(function(d){ if(names[d.n]) dup=true; names[d.n]=1; });
+    chk("名前の重複なし（全335種）", !dup);
+    chk("武器タイプ 10種すべて存在", WTYPES.every(function(wt,ti){ return WEAPONS.some(function(w){ return w.t===ti; }); }));
+    /* 報酬生成 */
+    var saveG=G;
+    var tp=newPlayer(0,"テスト勇者"); G=newGame("t30",1); G.players=[tp]; calcStats(tp); tp.hp=tp.maxHp; tp.maxHp=999999; tp.hp=999999;
+    var rarSeen={};
+    for(var i=0;i<300;i++){ var it=makeWeapon(20,"t30",0); rarSeen[it.rar]=1; if(it.pow<=0) throw new Error("武器パワーが0"); }
+    chk("武器生成300回・パワー正常", true);
+    chk("レアリティ複数段階を確認", Object.keys(rarSeen).length>=3, Object.keys(rarSeen).map(function(r){return RAR_NAME[r];}).join("/"));
+    var ita=makeArmor(10,"t60",0), itf=makeArtifact(10,"t100",0);
+    chk("防具・アーティファクト生成", ita.hp>0 && itf.cd>0);
+    var ch=genChoices(tp);
+    chk("報酬3択生成", ch.length===3);
+    /* エンチャント */
+    tp.ep=10; var before=tp.weapon.ench.length;
+    enchOpAs(tp, {op:"add", slot:"weapon"});
+    chk("エンチャント付与（EP消費）", tp.weapon.ench.length===before+1 && tp.ep===7);
+    if(tp.weapon.ench.length){ var lv0=tp.weapon.ench[0].lv; enchOpAs(tp, {op:"up", slot:"weapon", idx:0}); chk("エンチャント強化 Lv"+lv0+"→"+tp.weapon.ench[0].lv, tp.weapon.ench[0].lv===lv0+1); }
+    /* フロア進行シミュレーション（1〜10階: ボス階含む） */
+    G.floor=0; window.__TESTING=true;
+    var bossSeen=false;
+    nextFloor();
+    for(var f=1; f<=10; f++){
+      if(isBossFloor(G.floor) && G.boss) bossSeen=true;
+      var guard=0;
+      while((G.enemies.length>0 || G.spawnQueue.length>0) && guard++<3000){
+        G.spawnQueue.forEach(function(s){ s.delay=0; });
+        update(0.05);
+        G.enemies.slice().forEach(function(e){ damageEnemy(e, 99999, tp, {}); });
+        G.enemies=G.enemies.filter(function(e){ return !e.dead; });
+        if(G.phase==="reward") break;
+      }
+      update(0.05); /* 全滅を検知して報酬フェーズへ遷移させる */
+      if(G.phase!=="reward") throw new Error(f+"階で報酬フェーズに入らない");
+      if(f<10){ G.players.forEach(function(p){ p.rewardDone=true; }); finishRewardPhase(); }
+    }
+    window.__TESTING=false;
+    chk("10階まで自動プレイで例外なく進行", true);
+    chk("5階・10階でボス出現", bossSeen);
+    /* セーブ */
+    storeSave();
+    var raw=localStorage.getItem(SAVE_KEY);
+    chk("セーブ保存（localStorage）", !!raw && raw.length>10);
+    /* 図鑑解放 */
+    chk("図鑑に敵が解放されている", Object.keys(SAVE.dex.e).length>0, Object.keys(SAVE.dex.e).length+"種");
+    G=saveG;
+    out.push("");
+    out.push(fail===0? "🎉 自己テスト全項目パス（"+pass+"/"+(pass+fail)+"）" : "⚠ 失敗 "+fail+" 件 / パス "+pass+" 件");
+  }catch(err){
+    window.__TESTING=false; fail++;
+    out.push("❌ 例外発生: "+(err && err.message));
+    out.push("⚠ 自己テスト中断（パス "+pass+" / 失敗 "+(fail+1)+"）");
+  }
+  $("testOut").textContent=out.join("\n");
+  return fail===0;
+}
+$("btnTest").addEventListener("click", runSelfTest);
+</script>
+</body>
+</html>
