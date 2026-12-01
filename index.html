@@ -142,7 +142,7 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
 .enchRow .ttl{font-weight:900;font-size:15px;}
 .enchRow .one{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed rgba(255,255,255,.13);font-size:13px;}
 </style>
-<div id="verBanner">バージョン 3</div>
+<div id="verBanner">バージョン 4</div>
 <div id="errBox"></div>
 <div id="toast"></div>
 <div id="floorSplash"><div><div class="in" id="splashMain">1 F</div><div class="sub2" id="splashSub"></div></div></div>
@@ -175,7 +175,7 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
 
   <div class="panel">
     <h2>🌐 オンライン協力（最大4人）</h2>
-    <div style="font-size:13px;color:var(--dim);line-height:1.8;">ホストが部屋を作り、4文字コードを仲間に送るだけ。人数が増えるほど敵は強く・多くなる。バージョンが違うと遊べないので全員「バージョン 3」で。</div>
+    <div style="font-size:13px;color:var(--dim);line-height:1.8;">ホストが部屋を作り、4文字コードを仲間に送るだけ。人数が増えるほど敵は強く・多くなる。バージョンが違うと遊べないので全員「バージョン 4」で。</div>
     <div class="btnRow">
       <button class="btn" id="btnHost">🏠 部屋を作る（ホスト）</button>
       <input class="codeIn" id="joinCode" maxlength="4" placeholder="CODE" />
@@ -196,7 +196,7 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
 
   <div class="panel">
     <h2>🧪 動作チェック</h2>
-    <div style="font-size:12.5px;color:var(--dim);line-height:1.8;">コンテンツ数・報酬生成・エンチャント・ボス階・セーブ保存に加え、v2の蘇生フロー・武器の見た目・マップ60種・ギミック100種の生成を自動で検証します。</div>
+    <div style="font-size:12.5px;color:var(--dim);line-height:1.8;">コンテンツ数・報酬生成・エンチャント・ボス階・セーブ保存に加え、v2の蘇生フロー・武器の見た目・マップ60種・ギミック100種の生成と、v4の軽量同期・ゲスト補間・カメラ追従を自動で検証します。</div>
     <div class="btnRow"><button class="btn small" id="btnTest">▶ 自己テストを実行</button></div>
     <div id="testOut" style="font-size:12px;line-height:1.8;margin-top:8px;white-space:pre-wrap;"></div>
   </div>
@@ -307,7 +307,7 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
 <script>
 "use strict";
 /* ============================================================
-   SPECTOST dungeon  バージョン 3
+   SPECTOST dungeon  バージョン 4
    ============================================================ */
 window.addEventListener("error", function(e){ var b=document.getElementById("errBox"); if(b){ b.style.display="block"; b.textContent="⚠ エラー: "+(e.message||e.type); } });
 function $(id){ return document.getElementById(id); }
@@ -1821,7 +1821,9 @@ function finishRewardPhase(){
 var cv=$("cv"), ctx=cv.getContext("2d");
 var CVW=0, CVH=0, DPR=1;
 function resize(){
-  DPR=Math.min(2, window.devicePixelRatio||1);
+  /* ゲスト側は描画負荷を下げるため解像度倍率を抑える（v4: FPS対策） */
+  var cap=(typeof NET!=="undefined" && NET && NET.role==="guest")? 1.5 : 2;
+  DPR=Math.min(cap, window.devicePixelRatio||1);
   CVW=window.innerWidth; CVH=window.innerHeight;
   cv.width=CVW*DPR; cv.height=CVH*DPR;
 }
@@ -1847,6 +1849,7 @@ function drawShape(c, shape, x, y, r, col, flash){
 function drawGimmicks(c){
   if(!G.gimmicks) return;
   G.gimmicks.forEach(function(g){
+    if(G.cam && (g.x+g.r<G.cam.x-40 || g.x-g.r>G.cam.x+CVW+40 || g.y+g.r<G.cam.y-40 || g.y-g.r>G.cam.y+CVH+40)) return;
     var kind=GKINDS[g.kind], id=kind.id;
     if(id==="movewall") return;
     if(id==="bomb" && g.state===2) return;
@@ -1911,7 +1914,10 @@ function render(){
   ctx.fillStyle=theme.f0; ctx.fillRect(0,0,WORLD.w,WORLD.h);
   ctx.fillStyle=theme.f1;
   var ts=64;
-  for(var gx=0;gx<WORLD.w/ts;gx++) for(var gy=0;gy<WORLD.h/ts;gy++){ if((gx+gy)%2===0) ctx.fillRect(gx*ts, gy*ts, ts, ts); }
+  /* 床タイルは画面内だけ描く（v4: 描画負荷削減） */
+  var gx0=Math.max(0, Math.floor(cam.x/ts)), gx1=Math.min(WORLD.w/ts, Math.ceil((cam.x+CVW)/ts));
+  var gy0=Math.max(0, Math.floor(cam.y/ts)), gy1=Math.min(WORLD.h/ts, Math.ceil((cam.y+CVH)/ts));
+  for(var gx=gx0;gx<gx1;gx++) for(var gy=gy0;gy<gy1;gy++){ if((gx+gy)%2===0) ctx.fillRect(gx*ts, gy*ts, ts, ts); }
   /* テーマの装飾ドット */
   ctx.fillStyle=theme.deco; ctx.globalAlpha=0.16;
   for(var dx2=0; dx2<46; dx2++){ var dh=hashN("deco"+G.floor+"-"+dx2); var dxx=(dh%1180)+50, dyy=((dh>>8)%700)+50; ctx.fillRect(dxx, dyy, 5, 5); }
@@ -1921,6 +1927,7 @@ function render(){
   ctx.strokeStyle=theme.wall; ctx.globalAlpha=0.25; ctx.lineWidth=14; ctx.strokeRect(10,10,WORLD.w-20,WORLD.h-20); ctx.globalAlpha=1;
   /* 障害物 */
   G.obstacles.forEach(function(ob){
+    if(ob.x+ob.w<cam.x-40 || ob.x>cam.x+CVW+40 || ob.y+ob.h<cam.y-40 || ob.y>cam.y+CVH+40) return;
     if(ob.gate){
       if(ob.off){ ctx.globalAlpha=0.22; ctx.fillStyle="#ffd94d"; ctx.fillRect(ob.x,ob.y,ob.w,ob.h); ctx.globalAlpha=1; return; }
       ctx.fillStyle="#8a6420"; ctx.fillRect(ob.x,ob.y,ob.w,ob.h);
@@ -1945,6 +1952,7 @@ function render(){
   });
   /* 敵 */
   G.enemies.forEach(function(e){
+    if(e.x+e.r<cam.x-50 || e.x-e.r>cam.x+CVW+50 || e.y+e.r<cam.y-50 || e.y-e.r>cam.y+CVH+50) return;
     if(e.state==="windup"){ ctx.strokeStyle="rgba(255,80,80,.75)"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+7+Math.sin(G.time*30)*2,0,Math.PI*2); ctx.stroke(); }
     drawShape(ctx, e.def.s, e.x, e.y, e.r, e.def.c, e.flash);
     if(e.frozenT>0){ ctx.fillStyle="rgba(174,233,255,.5)"; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+2,0,Math.PI*2); ctx.fill(); }
@@ -2019,15 +2027,15 @@ function render(){
         ctx.beginPath(); ctx.arc(p.x, p.y, s2.range*0.8, p.face-s2.arc/2*p.swingSide, p.face+s2.arc/2*p.swingSide, p.swingSide<0); ctx.stroke();
         ctx.globalAlpha=1;
         ctx.save(); ctx.translate(p.x+Math.cos(ang)*9, p.y+Math.sin(ang)*9); ctx.rotate(ang);
-        if(vis.aura && p.weapon.rar>=2){ ctx.shadowColor=auraCol; ctx.shadowBlur=15; }
+        if(vis.aura && p.weapon.rar>=2 && NET.role!=="guest"){ ctx.shadowColor=auraCol; ctx.shadowBlur=15; }
         drawWeaponShape(ctx, wdef.t, vis, wlen);
         ctx.restore();
       } else {
         ctx.save(); ctx.translate(p.x+Math.cos(p.face)*(p.r+1), p.y+Math.sin(p.face)*(p.r+1)); ctx.rotate(p.face); ctx.scale(0.62,0.62);
-        if(vis.aura && p.weapon.rar>=3){ ctx.shadowColor=auraCol; ctx.shadowBlur=10; }
+        if(vis.aura && p.weapon.rar>=3 && NET.role!=="guest"){ ctx.shadowColor=auraCol; ctx.shadowBlur=10; }
         drawWeaponShape(ctx, wdef.t, vis, wlen);
         ctx.restore();
-        if(vis.aura && p.weapon.rar>=3 && Math.random()<0.05) burst(p.x+rnd(-12,12), p.y+rnd(-12,12), auraCol, 1, 26);
+        if(vis.aura && p.weapon.rar>=3 && NET.role!=="guest" && Math.random()<0.05) burst(p.x+rnd(-12,12), p.y+rnd(-12,12), auraCol, 1, 26);
       }
     }
     if(p.shield>0){ ctx.strokeStyle="rgba(174,233,255,.7)"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(p.x,p.y,p.r+6,0,Math.PI*2); ctx.stroke(); }
@@ -2037,7 +2045,7 @@ function render(){
     ctx.globalAlpha=1;
   });
   /* パーティクル */
-  G.parts.forEach(function(pt){ ctx.globalAlpha=1-pt.t/pt.life; ctx.fillStyle=pt.col; ctx.beginPath(); ctx.arc(pt.x,pt.y,pt.sz,0,Math.PI*2); ctx.fill(); });
+  G.parts.forEach(function(pt){ if(pt.x<cam.x-20 || pt.x>cam.x+CVW+20 || pt.y<cam.y-20 || pt.y>cam.y+CVH+20) return; ctx.globalAlpha=1-pt.t/pt.life; ctx.fillStyle=pt.col; ctx.beginPath(); ctx.arc(pt.x,pt.y,pt.sz,0,Math.PI*2); ctx.fill(); });
   ctx.globalAlpha=1;
   /* ダメージ数字 */
   ctx.textAlign="center";
@@ -2058,6 +2066,28 @@ function render(){
     ctx.fillStyle="rgba(2,2,10,.88)"; ctx.fill("evenodd");
     ctx.restore();
   }
+  /* 画面外の仲間マーカー（v4: 互いの姿を見失わないように画面端に方向と名前を表示） */
+  var lpM=localPlayer();
+  if(lpM && G.players.length>1){
+    G.players.forEach(function(p){
+      if(p===lpM || p.dead) return;
+      var px=p.x-cam.x, py=p.y-cam.y;
+      if(px>=-24 && px<=CVW+24 && py>=-24 && py<=CVH+24) return;
+      var mx2=clamp(px, 30, CVW-30), my2=clamp(py, 84, CVH-30);
+      var ang=Math.atan2(py-my2, px-mx2);
+      ctx.save(); ctx.translate(mx2, my2);
+      ctx.rotate(ang); ctx.fillStyle=p.color;
+      ctx.beginPath(); ctx.moveTo(15,0); ctx.lineTo(4,-6.5); ctx.lineTo(4,6.5); ctx.closePath(); ctx.fill();
+      ctx.rotate(-ang);
+      ctx.beginPath(); ctx.arc(0,0,10.5,0,Math.PI*2); ctx.fill();
+      ctx.lineWidth=2; ctx.strokeStyle="#fff"; ctx.stroke();
+      ctx.font="bold 10px 'Noto Sans JP'"; ctx.textAlign="center"; ctx.fillStyle="#fff";
+      ctx.fillText(p.downed? "🆘" : "P"+(p.id+1), 0, 3.5);
+      ctx.font="bold 10.5px 'Noto Sans JP'";
+      ctx.fillText(p.name, 0, 24);
+      ctx.restore();
+    });
+  }
   /* ボスバー */
   if(G.boss && !G.boss.dead){
     $("bossWrap").style.display="block";
@@ -2074,7 +2104,7 @@ function loop(ts){
     if(isHostSim && !anyOverlayOpen()) update(dt);
     render();
     if(isHostSim && NET.role==="host") netTick(dt);
-    if(NET.role==="guest"){ G.time+=dt; guestTick(dt); }
+    if(NET.role==="guest"){ G.time+=dt; interpGuest(dt); guestTick(dt); }
     hudTick();
   }
 }
@@ -2412,8 +2442,14 @@ function startFreshRun(mode){
   $("scr-game").classList.remove("hidden");
   document.body.classList.add("playing");
   armRotateHint();
+  if(NET.role==="host") NET.floorSentFor=-1;
   startRun(mode, players);
-  if(NET.role==="host") broadcast({t:"start", mode:mode, names:players.map(function(p){ return p.name; })});
+  if(NET.role==="host"){
+    broadcast({t:"start", mode:mode, names:players.map(function(p){ return p.name; })});
+    /* start受信後にゲスト側のGが出来てから静的フロア情報を届ける */
+    NET.conns.forEach(function(c){ if(c.alive) sendFloor(c); });
+    broadcastState(true);
+  }
 }
 /* ---------------- title wiring ---------------- */
 var selMode="t30";
@@ -2503,7 +2539,7 @@ function openDex(){
 }
 
 /* ---------------- online (PeerJS host-authoritative) ---------------- */
-var NET={ role:"solo", peer:null, conns:[], hostConn:null, code:"", myPid:0, myName:"勇者", seq:0, lastSnap:0, snapAcc:0, ver:"3", started:false };
+var NET={ role:"solo", peer:null, conns:[], hostConn:null, code:"", myPid:0, myName:"勇者", seq:0, lastSnap:0, snapAcc:0, ver:"4", started:false, floorSentFor:-1 };
 var PEER_PREFIX="spectost-dgn-v1-";
 var PEER_CFG={ config:{ iceServers:[ {urls:"stun:stun.l.google.com:19302"}, {urls:"stun:stun1.l.google.com:19302"}, {urls:"turn:openrelay.metered.ca:80", username:"openrelayproject", credential:"openrelayproject"}, {urls:"turn:openrelay.metered.ca:443", username:"openrelayproject", credential:"openrelayproject"} ] } };
 function netLog(msg){
@@ -2551,7 +2587,7 @@ function hostOnData(conn, d){
     if(d.ver!==NET.ver){ sendTo(conn, {t:"verMismatch", ver:NET.ver}); netLog("⚠ バージョン不一致のゲスト（相手:"+d.ver+"）"); }
     else netLog("✓ "+conn.pname+" 参加（v"+d.ver+"）");
     refreshLobby();
-    if(NET.started && G) broadcastState(true);
+    if(NET.started && G){ sendFloor(conn); broadcastState(true); }
   }
   else if(d.t==="input"){ var p=conn.pidRef; if(p && G){ p.input.mx=d.mx; p.input.my=d.my; p.input.atk=d.atk; if(d.aim!==null && d.aim!==undefined) p.input.aim=d.aim; if(d.roll) p.input.roll=true; if(d.art) p.input.art=true; if(d.pot) p.input.pot=true; } }
   else if(d.t==="pick"){ var p2=conn.pidRef; if(p2 && G && G.phase==="reward"){ var list=G.rewardFor[p2.id]; if(d.idx>=0 && list && list[d.idx]) applyChoice(p2, list[d.idx]); else if(d.idx<0) healPlayer(p2, Math.round(p2.maxHp*0.12)); p2.rewardDone=true; sendTo(conn, {t:"you", you:serializeYou(p2)}); afterPickCheck(); } }
@@ -2574,12 +2610,12 @@ function refreshLobby(){
 $("btnStartOnline").addEventListener("click", function(){ NET.started=true; startFreshRun(selMode); });
 $("btnLeaveNet").addEventListener("click", function(){ leaveNet(); $("lobbyBox").classList.add("hidden"); });
 $("btnResend").addEventListener("click", function(){
-  if(NET.role==="host"){ broadcast({t:"hello2"}); if(G) broadcastState(true); NET.conns.forEach(function(c){ if(c.alive) sendTo(c,{t:"hello", ver:NET.ver, pid:c.pid}); }); netLog("状態を手動再送しました"); }
+  if(NET.role==="host"){ broadcast({t:"hello2"}); if(G){ NET.floorSentFor=-1; broadcastState(true); } NET.conns.forEach(function(c){ if(c.alive) sendTo(c,{t:"hello", ver:NET.ver, pid:c.pid}); }); netLog("状態を手動再送しました"); }
   else if(NET.role==="guest"){ sendToHost({t:"ping"}); netLog("ホストへ再送リクエスト（ping）"); }
 });
 function leaveNet(){
   try{ if(NET.peer) NET.peer.destroy(); }catch(e){}
-  NET.peer=null; NET.conns=[]; NET.hostConn=null; NET.started=false;
+  NET.peer=null; NET.conns=[]; NET.hostConn=null; NET.started=false; NET.floorSentFor=-1;
   if(NET.role!=="solo") NET.role="solo";
 }
 /* ---- guest ---- */
@@ -2611,6 +2647,7 @@ function guestOnData(d){
   else if(d.t==="verMismatch"){ toast("⚠ バージョンが違います（ホスト: v"+d.ver+"）",3000); netLog("⚠ バージョン不一致"); }
   else if(d.t==="full"){ toast("部屋が満員です",2000); }
   else if(d.t==="start"){ guestStart(d); }
+  else if(d.t==="floor"){ applyFloor(d); }
   else if(d.t==="state"){ applyState(d); }
   else if(d.t==="choices"){ myChoices=d.list; myPicked=false; var p=localPlayer(); if(p){ $("rewardTitle").textContent="🎁 報酬を選ぼう"; $("epNow").textContent=p.ep; var grid=$("choiceGrid"); grid.innerHTML=""; d.list.forEach(function(c,i){ var b=document.createElement("button"); b.className="itemCard"+(c.item? " rar-"+c.item.rar : ""); b.innerHTML=choiceCardHTML(p, c); b.addEventListener("click", function(){ pickChoice(i); }); grid.appendChild(b); }); $("ovlReward").classList.remove("hidden"); } }
   else if(d.t==="you"){ applyYou(d.you); }
@@ -2631,6 +2668,7 @@ function guestStart(d){
   $("scr-game").classList.remove("hidden");
   document.body.classList.add("playing");
   armRotateHint();
+  resize();
   netLog("登塔開始！");
 }
 function serializeYou(p){
@@ -2645,17 +2683,36 @@ function applyYou(y){
   if(!$("ovlEnch").classList.contains("hidden")) renderEnchant();
 }
 
-/* ---- snapshots ---- */
-function broadcastState(force){
-  if(!G) return;
-  var snap={ t:"state", floor:G.floor, phase:G.phase, kills:G.kills,
-    obs:G.obstacles, mt:G.mapTheme, ms:G.mapShape,
-    gim:(G.gimmicks||[]).map(function(g){ return {d:g.def, k:g.kind, x:g.x, y:g.y, r:g.r, st:g.state, pr:Math.round((g.prog||0)*100)/100, pair:g.pair}; }),
+/* ---- snapshots ----
+   v4: 静的データ（障害物・ギミック配置・マップ種別）はフロアが変わった時だけ
+   "floor" メッセージで送り、10Hzの状態同期は動的データだけに絞って軽量化する。
+   動く壁・開閉ゲートの位置とギミックの状態だけは毎回コンパクトに同梱する。 */
+function floorPayload(){
+  if(!G) return null;
+  return { t:"floor", floor:G.floor, mt:G.mapTheme, ms:G.mapShape,
+    obs:G.obstacles,
+    gim:(G.gimmicks||[]).map(function(g){ return {d:g.def, k:g.kind, x:g.x, y:g.y, r:g.r, pair:g.pair}; }) };
+}
+function sendFloor(conn){ var fp=floorPayload(); if(fp) sendTo(conn, fp); }
+function dynObs(){
+  var out=[];
+  G.obstacles.forEach(function(ob, i){ if(ob.mv || ob.gate) out.push([i, Math.round(ob.x), Math.round(ob.y), ob.off?1:0]); });
+  return out;
+}
+function buildSnap(){
+  return { t:"state", floor:G.floor, phase:G.phase, kills:G.kills,
+    gd:(G.gimmicks||[]).map(function(g){ return [g.state, Math.round((g.prog||0)*100)/100]; }),
+    obd:dynObs(),
     pl:G.players.map(function(p){ return {id:p.id, x:Math.round(p.x), y:Math.round(p.y), hp:Math.round(p.hp), maxHp:p.maxHp, face:Math.round(p.face*100)/100, dead:p.dead, dw:p.downed?1:0, rv:Math.round((p.reviveProg||0)*100)/100, wd:p.weapon.defIdx, wr:p.weapon.rar, ad:p.armor.defIdx, ar:p.armor.rar, shield:Math.round(p.shield), swing:p.swingT>0?1:0, name:p.name}; }),
     en:G.enemies.map(function(e){ return {id:e.id, x:Math.round(e.x), y:Math.round(e.y), hp:Math.round(e.hp), maxHp:Math.round(e.maxHp), boss:e.boss?1:0, type:e.type, bdef:e.boss? BOSSES.indexOf(e.bossDef):-1, shield:Math.round(e.shield||0)}; }),
     pr:G.projs.filter(function(p){ return p.kind==="eshot"||p.kind==="orb"; }).map(function(p){ return {k:p.kind, x:Math.round(p.x), y:Math.round(p.y), c:p.col||"#7dff9a", r:p.r}; }),
     boss:G.boss && !G.boss.dead? {hp:G.boss.hp, maxHp:G.boss.maxHp, name:G.boss.bossDef.n} : null
   };
+}
+function broadcastState(force){
+  if(!G) return;
+  if(NET.floorSentFor!==G.floor){ NET.floorSentFor=G.floor; broadcast(floorPayload()); }
+  var snap=buildSnap();
   NET.conns.forEach(function(c){
     if(!c.alive) return;
     sendTo(c, snap);
@@ -2666,41 +2723,85 @@ function netTick(dt){
   NET.snapAcc+=dt;
   if(NET.snapAcc>=0.1){ NET.snapAcc=0; broadcastState(false); }
 }
+/* フロアの静的データ（障害物・ギミック配置）はここでだけ受け取る（v4軽量化） */
+function applyFloor(d){
+  if(!G) return;
+  var changed = d.floor!==G.floor || !G._floorReady;
+  G.floor=d.floor;
+  if(d.mt!==undefined){ G.mapTheme=d.mt; G.mapShape=d.ms||0; }
+  G.obstacles=d.obs||[];
+  G.gimmicks=(d.gim||[]).map(function(g){ return {def:g.d, kind:g.k, x:g.x, y:g.y, r:g.r, state:0, prog:0, pair:(g.pair===undefined? -1:g.pair), t:0, spawned:0, pt:{}}; });
+  G._floorReady=true;
+  /* 新フロアでは全員スポーン位置にワープするので補間をリセット */
+  G.players.forEach(function(p){ p.tx=undefined; p.ty=undefined; });
+  G.enemies.length=0;
+  if(changed) splash(d.floor+" F", (isBossFloor(d.floor)? "⚠ ボス階 ⚠　" : "")+"🗺 "+mapName(G.mapTheme||0, G.mapShape||0));
+}
 function applyState(d){
   if(!G) return;
-  var floorChanged = d.floor!==G.floor;
-  G.floor=d.floor; G.kills=d.kills; G.obstacles=d.obs||[];
-  if(d.mt!==undefined){ G.mapTheme=d.mt; G.mapShape=d.ms||0; }
-  if(d.gim) G.gimmicks=d.gim.map(function(g){ return {def:g.d, kind:g.k, x:g.x, y:g.y, r:g.r, state:g.st, prog:g.pr||0, pair:(g.pair===undefined? -1:g.pair), t:0, spawned:0, pt:{}}; });
-  if(floorChanged) splash(d.floor+" F", (isBossFloor(d.floor)? "⚠ ボス階 ⚠　" : "")+"🗺 "+mapName(G.mapTheme||0, G.mapShape||0));
+  G.floor=d.floor; G.kills=d.kills;
+  /* ギミックの動的状態だけを index で対応付けて反映（配列は作り直さない） */
+  if(d.gd && G.gimmicks && d.gd.length===G.gimmicks.length){
+    for(var gi=0; gi<d.gd.length; gi++){ var g=G.gimmicks[gi]; g.state=d.gd[gi][0]; g.prog=d.gd[gi][1]; }
+  }
+  /* 動く壁・ゲートの現在位置 */
+  if(d.obd){
+    for(var oi=0; oi<d.obd.length; oi++){ var ob=G.obstacles[d.obd[oi][0]]; if(ob){ ob.x=d.obd[oi][1]; ob.y=d.obd[oi][2]; ob.off=!!d.obd[oi][3]; } }
+  }
   d.pl.forEach(function(sp){
     var p=G.players[sp.id]; if(!p) return;
+    if(p.tx===undefined){ p.x=sp.x; p.y=sp.y; }
     p.tx=sp.x; p.ty=sp.y;
-    if(p.x===0 && p.y===0){ p.x=sp.x; p.y=sp.y; }
-    p.hp=sp.hp; p.maxHp=sp.maxHp; p.face=sp.face; p.dead=sp.dead; p.shield=sp.shield; p.swingT=sp.swing? 0.1:0;
+    p.hp=sp.hp; p.maxHp=sp.maxHp; p.face=sp.face; p.dead=sp.dead; p.shield=sp.shield; if(sp.swing) p.swingT=0.12;
     p.downed=!!sp.dw; p.reviveProg=sp.rv||0;
     if(sp.wd!==undefined && sp.id!==NET.myPid){
       if(!p.weapon || p.weapon.defIdx!==sp.wd || p.weapon.rar!==sp.wr) p.weapon={uid:0, cat:"w", defIdx:sp.wd, rar:sp.wr, pow:1, ench:[]};
       if(!p.armor || p.armor.defIdx!==sp.ad || p.armor.rar!==sp.ar) p.armor={uid:0, cat:"a", defIdx:sp.ad, rar:sp.ar, hp:0, def:0, spd:0, ench:[]};
     }
   });
+  /* 敵は id マップで再利用（毎回の find による O(n^2) を回避） */
+  var byId={};
+  G.enemies.forEach(function(e){ byId[e.id]=e; });
   var seen={};
   d.en.forEach(function(se){
     seen[se.id]=1;
-    var e=G.enemies.find(function(x){ return x.id===se.id; });
+    var e=byId[se.id];
     if(!e){
-      if(se.boss){ var bd=BOSSES[se.bdef]; e={id:se.id, boss:true, bossDef:bd, def:{n:bd.n, ai:"boss", c:bd.c, s:"boss"}, x:se.x, y:se.y, r:bd.sz+8, hp:se.hp, maxHp:se.maxHp, shield:se.shield, flash:0}; }
-      else { var ed=ENEMIES[se.type]; e={id:se.id, boss:false, type:se.type, def:ed, x:se.x, y:se.y, r:ed.sz+4, hp:se.hp, maxHp:se.maxHp, shield:se.shield, flash:0}; }
+      if(se.boss){ var bd=BOSSES[se.bdef]; e={id:se.id, boss:true, bossDef:bd, def:{n:bd.n, ai:"boss", c:bd.c, s:"boss"}, x:se.x, y:se.y, tx:se.x, ty:se.y, r:bd.sz+8, hp:se.hp, maxHp:se.maxHp, shield:se.shield, flash:0}; }
+      else { var ed=ENEMIES[se.type]; e={id:se.id, boss:false, type:se.type, def:ed, x:se.x, y:se.y, tx:se.x, ty:se.y, r:ed.sz+4, hp:se.hp, maxHp:se.maxHp, shield:se.shield, flash:0}; }
       G.enemies.push(e);
     } else { e.tx=se.x; e.ty=se.y; e.hp=se.hp; e.maxHp=se.maxHp; e.shield=se.shield; }
   });
   G.enemies=G.enemies.filter(function(e){ return seen[e.id]; });
   G.boss=G.enemies.find(function(e){ return e.boss; })||null;
   G.projs=d.pr.map(function(p){ return {kind:p.k, x:p.x, y:p.y, col:p.c, r:p.r, vx:0, vy:0, t:0, friendly:p.k==="orb"}; });
-  /* 自キャラの位置補間 */
-  G.players.forEach(function(p){ if(p.tx!==undefined){ p.x+=(p.tx-p.x)*0.5; p.y+=(p.ty-p.y)*0.5; } });
-  G.enemies.forEach(function(e){ if(e.tx!==undefined){ e.x+=(e.tx-e.x)*0.55; e.y+=(e.ty-e.y)*0.55; } });
-  updateHUD();
+}
+/* ゲスト側の毎フレーム処理: 位置補間・カメラ追従・エフェクト寿命（v4）
+   v3では補間がスナップショット受信時（10Hz）しか走らず、カクつきの原因だった。
+   カメラもホスト専用の update() 内でしか動かず、ゲストは左上に固定されていた。 */
+function interpGuest(dt){
+  if(!G) return;
+  var kp=1-Math.exp(-dt*14), ke=1-Math.exp(-dt*11);
+  G.players.forEach(function(p){
+    if(p.tx===undefined) return;
+    var dx=p.tx-p.x, dy=p.ty-p.y;
+    if(dx*dx+dy*dy>170*170){ p.x=p.tx; p.y=p.ty; }
+    else { p.x+=dx*kp; p.y+=dy*kp; }
+    if(p.swingT>0) p.swingT-=dt;
+  });
+  G.enemies.forEach(function(e){
+    if(e.tx===undefined) return;
+    var dx=e.tx-e.x, dy=e.ty-e.y;
+    if(dx*dx+dy*dy>200*200){ e.x=e.tx; e.y=e.ty; }
+    else { e.x+=dx*ke; e.y+=dy*ke; }
+    if(e.flash>0) e.flash-=dt;
+  });
+  /* パーティクル・ダメージ数字の寿命（ゲストでは update() が回らないため、ここで進める） */
+  for(var j=G.parts.length-1;j>=0;j--){ var pt=G.parts[j]; pt.t+=dt; pt.x+=pt.vx*dt; pt.y+=pt.vy*dt; pt.vx*=0.92; pt.vy*=0.92; if(pt.t>pt.life) G.parts.splice(j,1); }
+  for(var k=G.dmgNums.length-1;k>=0;k--){ var dn=G.dmgNums[k]; dn.t+=dt; dn.y-=34*dt; if(dn.t>0.85) G.dmgNums.splice(k,1); }
+  /* カメラは自キャラに追従（ホストの update() と同じ計算） */
+  var lp=localPlayer();
+  if(lp){ G.cam.x=clamp(lp.x-CVW/2, 0, Math.max(0, WORLD.w-CVW)); G.cam.y=clamp(lp.y-CVH/2, 0, Math.max(0, WORLD.h-CVH)); }
 }
 /* ゲスト入力送信 */
 var guestAcc=0;
@@ -2809,6 +2910,20 @@ function runSelfTest(){
     chk("100階分のギミック生成で例外なし", gimOk);
     G=newGame("t30",1); G.players=[tp]; G.floor=0; nextFloor();
     chk("次フロアでマップ＆ギミックが配置される", G.gimmicks.length>0 && G.obstacles.length>=0, "ギミック"+G.gimmicks.length+"個 / "+mapName(G.mapTheme, G.mapShape));
+    /* ---- v4: 軽量同期＆ゲスト補間・カメラ ---- */
+    var sn4=buildSnap();
+    chk("v4: 状態同期に静的マップ全量を含まない", sn4.obs===undefined && sn4.gim===undefined && Array.isArray(sn4.gd));
+    var fp4=floorPayload();
+    chk("v4: フロア情報は専用メッセージで送る", !!fp4 && fp4.t==="floor" && Array.isArray(fp4.obs) && Array.isArray(fp4.gim));
+    var ip=newPlayer(1,"補間テスト"); ip.x=100; ip.y=100; ip.tx=180; ip.ty=100;
+    G.players.push(ip);
+    interpGuest(0.05);
+    chk("v4: ゲスト補間が毎フレーム進む", ip.x>100 && ip.x<180, "x="+Math.round(ip.x));
+    var camLp=localPlayer();
+    chk("v4: ゲストのカメラが自キャラに追従", Math.abs(G.cam.x-clamp(camLp.x-CVW/2,0,Math.max(0,WORLD.w-CVW)))<1 && Math.abs(G.cam.y-clamp(camLp.y-CVH/2,0,Math.max(0,WORLD.h-CVH)))<1);
+    G.players.pop();
+    applyState({ t:"state", floor:G.floor, kills:0, gd:null, obd:[], pl:[], en:[], pr:[], boss:null });
+    chk("v4: 軽量スナップショットを例外なく適用できる", true);
     /* セーブ */
     storeSave();
     var raw=localStorage.getItem(SAVE_KEY);
