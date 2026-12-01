@@ -18,8 +18,8 @@
   --good:#3ddc84; --bad:#ff6b6b;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",sans-serif;overflow:hidden;height:100%;}
-button{font-family:inherit;cursor:pointer;min-height:44px;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",sans-serif;overflow:hidden;height:100%;touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;}
+button{font-family:inherit;cursor:pointer;min-height:44px;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
 .hidden{display:none !important;}
 #verBanner{position:fixed;top:calc(6px + env(safe-area-inset-top));right:8px;z-index:200;background:rgba(0,0,0,.65);border:1px solid var(--gold);color:var(--gold2);font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;pointer-events:none;}
 #errBox{position:fixed;left:8px;bottom:8px;z-index:300;background:rgba(91,17,32,.93);color:#ffd7dd;font-size:11px;padding:6px 10px;border-radius:8px;max-width:80vw;display:none;white-space:pre-wrap;}
@@ -58,7 +58,7 @@ input.codeIn{background:#0d1024;border:1px solid var(--line);color:#fff;border-r
 </head>
 <body>
 <style>
-#scr-game{background:#07080f;}
+#scr-game{background:#07080f;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
 #hud{position:absolute;top:0;left:0;right:0;padding:calc(6px + env(safe-area-inset-top)) 10px 0;pointer-events:none;z-index:5;}
 .hudTop{display:flex;gap:8px;align-items:flex-start;padding-right:102px;}
@@ -80,12 +80,12 @@ input.codeIn{background:#0d1024;border:1px solid var(--line);color:#fff;border-r
 .pchip .pbar{display:inline-block;width:56px;height:7px;background:#000;border-radius:99px;vertical-align:middle;margin-left:5px;overflow:hidden;}
 .pchip .pbar i{display:block;height:100%;background:#3ddc84;}
 #hudBtns{position:absolute;top:calc(46px + env(safe-area-inset-top));right:8px;display:flex;flex-direction:column;gap:8px;z-index:6;}
-.hbtn{width:46px;height:46px;border-radius:12px;background:rgba(13,16,36,.8);border:1px solid var(--line);color:var(--ink);font-size:19px;padding:0;min-height:46px;}
+.hbtn{width:46px;height:46px;border-radius:12px;background:rgba(13,16,36,.8);border:1px solid var(--line);color:var(--ink);font-size:19px;padding:0;min-height:46px;touch-action:none;}
 #touchUI{position:absolute;inset:0;pointer-events:none;z-index:7;}
 #stickBase{position:absolute;left:26px;bottom:calc(30px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.18);pointer-events:auto;touch-action:none;}
 #stickKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.19);border:2px solid rgba(255,255,255,.33);transform:translate(-50%,-50%);}
-.actBtns{position:absolute;right:18px;bottom:calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,64px);gap:12px;pointer-events:auto;}
-.abtn{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.23);background:rgba(20,24,51,.8);color:#fff;font-weight:900;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;min-height:64px;position:relative;}
+.actBtns{position:absolute;right:18px;bottom:calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,64px);gap:12px;pointer-events:auto;touch-action:none;}
+.abtn{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.23);background:rgba(20,24,51,.8);color:#fff;font-weight:900;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;min-height:64px;position:relative;touch-action:none;}
 .abtn .ic{font-size:22px;line-height:1;}
 .abtn.atk{width:76px;height:76px;background:rgba(92,31,42,.8);border-color:rgba(255,154,122,.53);font-size:13px;}
 .abtn:active{filter:brightness(1.5);}
@@ -142,7 +142,7 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
 .enchRow .ttl{font-weight:900;font-size:15px;}
 .enchRow .one{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed rgba(255,255,255,.13);font-size:13px;}
 </style>
-<div id="verBanner">バージョン 4</div>
+<div id="verBanner">バージョン 5</div>
 <div id="errBox"></div>
 <div id="toast"></div>
 <div id="floorSplash"><div><div class="in" id="splashMain">1 F</div><div class="sub2" id="splashSub"></div></div></div>
@@ -175,7 +175,7 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
 
   <div class="panel">
     <h2>🌐 オンライン協力（最大4人）</h2>
-    <div style="font-size:13px;color:var(--dim);line-height:1.8;">ホストが部屋を作り、4文字コードを仲間に送るだけ。人数が増えるほど敵は強く・多くなる。バージョンが違うと遊べないので全員「バージョン 4」で。</div>
+    <div style="font-size:13px;color:var(--dim);line-height:1.8;">ホストが部屋を作り、4文字コードを仲間に送るだけ。人数が増えるほど敵は強く・多くなる。バージョンが違うと遊べないので全員「バージョン 5」で。</div>
     <div class="btnRow">
       <button class="btn" id="btnHost">🏠 部屋を作る（ホスト）</button>
       <input class="codeIn" id="joinCode" maxlength="4" placeholder="CODE" />
@@ -196,7 +196,7 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
 
   <div class="panel">
     <h2>🧪 動作チェック</h2>
-    <div style="font-size:12.5px;color:var(--dim);line-height:1.8;">コンテンツ数・報酬生成・エンチャント・ボス階・セーブ保存に加え、v2の蘇生フロー・武器の見た目・マップ60種・ギミック100種の生成と、v4の軽量同期・ゲスト補間・カメラ追従を自動で検証します。</div>
+    <div style="font-size:12.5px;color:var(--dim);line-height:1.8;">コンテンツ数・報酬生成・エンチャント・ボス階・セーブ保存に加え、v2の蘇生フロー・武器の見た目・マップ60種・ギミック100種の生成と、v4の軽量同期・ゲスト補間・カメラ追従と、v5のタッチ入力（攻撃ボタン／ダブルタップズーム防止）を自動で検証します。</div>
     <div class="btnRow"><button class="btn small" id="btnTest">▶ 自己テストを実行</button></div>
     <div id="testOut" style="font-size:12px;line-height:1.8;margin-top:8px;white-space:pre-wrap;"></div>
   </div>
@@ -307,7 +307,7 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
 <script>
 "use strict";
 /* ============================================================
-   SPECTOST dungeon  バージョン 4
+   SPECTOST dungeon  バージョン 5
    ============================================================ */
 window.addEventListener("error", function(e){ var b=document.getElementById("errBox"); if(b){ b.style.display="block"; b.textContent="⚠ エラー: "+(e.message||e.type); } });
 function $(id){ return document.getElementById(id); }
@@ -2148,32 +2148,68 @@ function splash(main, sub){
   var sp=$("floorSplash"); sp.style.display="flex";
   clearTimeout(splashTimer); splashTimer=setTimeout(function(){ sp.style.display="none"; }, 1500);
 }
+/* ---------------- iOS Safari ズーム抑止 ----------------
+   iOS Safariは viewport の user-scalable=no / maximum-scale=1 を無視する。
+   ズームを止める本命は CSS の touch-action（ボタン類に設定済み）で、ここは保険。
+   gesturestart = iOS独自のピンチ開始イベント。これを止めると拡大が始まらない。 */
+document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, {passive:false});
+document.addEventListener("gesturechange", function(e){ e.preventDefault(); }, {passive:false});
+document.addEventListener("dblclick", function(e){ e.preventDefault(); }, {passive:false});
+var lastTouchEndT=0;
+document.addEventListener("touchend", function(e){
+  var now=performance.now(), t=e.target;
+  /* ゲーム操作部品の連続タップだけ、click化を防いでダブルタップズームを封じる */
+  if(now-lastTouchEndT<300 && t && t.closest && t.closest("#cv,#stickBase,.actBtns")) e.preventDefault();
+  lastTouchEndT=now;
+}, {passive:false});
+$("scr-game").addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
 /* ---------------- input: touch stick & buttons ---------------- */
 var stickVec={x:0,y:0};
 (function(){
-  var base=$("stickBase"), knob=$("stickKnob"), pid=null;
+  var base=$("stickBase"), knob=$("stickKnob"), pid=null, tid=null;
   function setKnob(dx,dy){ knob.style.transform="translate(calc(-50% + "+dx+"px), calc(-50% + "+dy+"px))"; }
-  base.addEventListener("pointerdown", function(e){ pid=e.pointerId; base.setPointerCapture(pid); move(e); });
-  base.addEventListener("pointermove", function(e){ if(e.pointerId===pid) move(e); });
-  function end(e){ if(e.pointerId===pid){ pid=null; stickVec.x=0; stickVec.y=0; setKnob(0,0); } }
-  base.addEventListener("pointerup", end); base.addEventListener("pointercancel", end);
-  function move(e){
+  function move(cx, cy){
     var r=base.getBoundingClientRect();
-    var dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
+    var dx=cx-(r.left+r.width/2), dy=cy-(r.top+r.height/2);
     var d=Math.sqrt(dx*dx+dy*dy), max=44;
     if(d>max){ dx*=max/d; dy*=max/d; }
     setKnob(dx,dy);
     stickVec.x=dx/max; stickVec.y=dy/max;
     if(Math.sqrt(stickVec.x*stickVec.x+stickVec.y*stickVec.y)<0.12){ stickVec.x=0; stickVec.y=0; }
   }
+  function reset(){ pid=null; tid=null; stickVec.x=0; stickVec.y=0; setKnob(0,0); }
+  base.addEventListener("pointerdown", function(e){ e.preventDefault(); pid=e.pointerId; try{ base.setPointerCapture(pid); }catch(_){} move(e.clientX, e.clientY); });
+  base.addEventListener("pointermove", function(e){ if(e.pointerId===pid) move(e.clientX, e.clientY); });
+  function pend(e){ if(e.pointerId===pid) reset(); }
+  base.addEventListener("pointerup", pend); base.addEventListener("pointercancel", pend); base.addEventListener("lostpointercapture", pend);
+  /* Pointer Eventsが無い環境向けのタッチ予備経路 */
+  if(!window.PointerEvent){
+    base.addEventListener("touchstart", function(e){ e.preventDefault(); var t=e.changedTouches[0]; if(t){ tid=t.identifier; move(t.clientX, t.clientY); } }, {passive:false});
+    base.addEventListener("touchmove", function(e){ e.preventDefault(); var cts=e.changedTouches||[]; for(var i=0;i<cts.length;i++){ if(cts[i].identifier===tid) move(cts[i].clientX, cts[i].clientY); } }, {passive:false});
+    var tend=function(e){ var cts=e.changedTouches||[]; for(var i=0;i<cts.length;i++){ if(cts[i].identifier===tid) reset(); } };
+    base.addEventListener("touchend", tend); base.addEventListener("touchcancel", tend);
+  }
+  base.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 })();
 var btnState={atk:false};
+/* ボタンの押しっぱなし判定。Pointer EventsとTouch Eventsの二重経路で受け、
+   どちらか片方しか来ない環境（iOS Safariのジェスチャ横取り等）でも入力が入るようにする。
+   同じ指の二重カウントはID管理で防ぎ、離した指の分だけ確実に解除する。 */
 function bindHold(id, on, off){
-  var el=$(id);
-  el.addEventListener("pointerdown", function(e){ e.preventDefault(); on(); });
-  el.addEventListener("pointerup", function(){ off&&off(); });
-  el.addEventListener("pointerleave", function(){ off&&off(); });
-  el.addEventListener("pointercancel", function(){ off&&off(); });
+  var el=$(id); if(!el) return;
+  var ids={}, n=0;
+  function dn(k){ if(ids[k]) return; ids[k]=1; n++; if(n===1) on(); }
+  function up(k){ if(!ids[k]) return; delete ids[k]; n--; if(n===0 && off) off(); }
+  el.addEventListener("pointerdown", function(e){ e.preventDefault(); try{ el.setPointerCapture(e.pointerId); }catch(_){} dn("p"+e.pointerId); });
+  el.addEventListener("pointerup", function(e){ up("p"+e.pointerId); });
+  el.addEventListener("pointercancel", function(e){ up("p"+e.pointerId); });
+  el.addEventListener("lostpointercapture", function(e){ up("p"+e.pointerId); });
+  el.addEventListener("pointerleave", function(e){ up("p"+e.pointerId); });
+  el.addEventListener("touchstart", function(e){ e.preventDefault(); var cts=e.changedTouches||[]; for(var i=0;i<cts.length;i++) dn("t"+cts[i].identifier); }, {passive:false});
+  el.addEventListener("touchend", function(e){ e.preventDefault(); var cts=e.changedTouches||[]; for(var i=0;i<cts.length;i++) up("t"+cts[i].identifier); }, {passive:false});
+  el.addEventListener("touchcancel", function(e){ var cts=e.changedTouches||[]; for(var i=0;i<cts.length;i++) up("t"+cts[i].identifier); });
+  el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 }
 bindHold("btnAtk", function(){ btnState.atk=true; }, function(){ btnState.atk=false; });
 bindHold("btnRoll", function(){ pressAction("roll"); });
@@ -2539,7 +2575,7 @@ function openDex(){
 }
 
 /* ---------------- online (PeerJS host-authoritative) ---------------- */
-var NET={ role:"solo", peer:null, conns:[], hostConn:null, code:"", myPid:0, myName:"勇者", seq:0, lastSnap:0, snapAcc:0, ver:"4", started:false, floorSentFor:-1 };
+var NET={ role:"solo", peer:null, conns:[], hostConn:null, code:"", myPid:0, myName:"勇者", seq:0, lastSnap:0, snapAcc:0, ver:"5", started:false, floorSentFor:-1 };
 var PEER_PREFIX="spectost-dgn-v1-";
 var PEER_CFG={ config:{ iceServers:[ {urls:"stun:stun.l.google.com:19302"}, {urls:"stun:stun1.l.google.com:19302"}, {urls:"turn:openrelay.metered.ca:80", username:"openrelayproject", credential:"openrelayproject"}, {urls:"turn:openrelay.metered.ca:443", username:"openrelayproject", credential:"openrelayproject"} ] } };
 function netLog(msg){
@@ -2924,6 +2960,27 @@ function runSelfTest(){
     G.players.pop();
     applyState({ t:"state", floor:G.floor, kills:0, gd:null, obd:[], pl:[], en:[], pr:[], boss:null });
     chk("v4: 軽量スナップショットを例外なく適用できる", true);
+    /* ---- v5: iOS Safari タッチ入力（攻撃ボタン＆ズーム防止） ---- */
+    var csAtk=getComputedStyle($("btnAtk")).touchAction, csStick=getComputedStyle($("stickBase")).touchAction, csBody=getComputedStyle(document.body).touchAction;
+    chk("v5: 攻撃ボタン・スティックにtouch-action:none", csAtk==="none" && csStick==="none", "攻撃="+csAtk+" / スティック="+csStick);
+    chk("v5: 画面全体はmanipulation（ダブルタップズーム無効）", csBody==="manipulation", csBody);
+    var gev=new Event("gesturestart", {cancelable:true}); document.dispatchEvent(gev);
+    chk("v5: ピンチズーム（gesturestart）を抑止", gev.defaultPrevented===true);
+    btnState.atk=false;
+    $("btnAtk").dispatchEvent(new PointerEvent("pointerdown", {pointerId:999, bubbles:true, cancelable:true}));
+    var atkP=(btnState.atk===true);
+    $("btnAtk").dispatchEvent(new PointerEvent("pointerup", {pointerId:999, bubbles:true, cancelable:true}));
+    chk("v5: 攻撃ボタン（Pointer Events経路）で攻撃入力が入る", atkP && btnState.atk===false);
+    btnState.atk=false;
+    var tsEv=new Event("touchstart", {bubbles:true, cancelable:true}); tsEv.changedTouches=[{identifier:77}];
+    $("btnAtk").dispatchEvent(tsEv);
+    var atkT=(btnState.atk===true);
+    var teEv=new Event("touchend", {bubbles:true, cancelable:true}); teEv.changedTouches=[{identifier:77}];
+    $("btnAtk").dispatchEvent(teEv);
+    chk("v5: 攻撃ボタン（Touch Events予備経路）でも攻撃入力が入る", atkT && btnState.atk===false);
+    var dtEv1=new Event("touchend", {bubbles:true, cancelable:true}); $("btnAtk").dispatchEvent(dtEv1);
+    var dtEv2=new Event("touchend", {bubbles:true, cancelable:true}); $("btnAtk").dispatchEvent(dtEv2);
+    chk("v5: ゲーム中の連続タップでズームを抑止", dtEv2.defaultPrevented===true);
     /* セーブ */
     storeSave();
     var raw=localStorage.getItem(SAVE_KEY);
