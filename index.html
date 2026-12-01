@@ -142,7 +142,7 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
 .enchRow .ttl{font-weight:900;font-size:15px;}
 .enchRow .one{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed rgba(255,255,255,.13);font-size:13px;}
 </style>
-<div id="verBanner">バージョン 2</div>
+<div id="verBanner">バージョン 3</div>
 <div id="errBox"></div>
 <div id="toast"></div>
 <div id="floorSplash"><div><div class="in" id="splashMain">1 F</div><div class="sub2" id="splashSub"></div></div></div>
@@ -175,7 +175,7 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
 
   <div class="panel">
     <h2>🌐 オンライン協力（最大4人）</h2>
-    <div style="font-size:13px;color:var(--dim);line-height:1.8;">ホストが部屋を作り、4文字コードを仲間に送るだけ。人数が増えるほど敵は強く・多くなる。バージョンが違うと遊べないので全員「バージョン 2」で。</div>
+    <div style="font-size:13px;color:var(--dim);line-height:1.8;">ホストが部屋を作り、4文字コードを仲間に送るだけ。人数が増えるほど敵は強く・多くなる。バージョンが違うと遊べないので全員「バージョン 3」で。</div>
     <div class="btnRow">
       <button class="btn" id="btnHost">🏠 部屋を作る（ホスト）</button>
       <input class="codeIn" id="joinCode" maxlength="4" placeholder="CODE" />
@@ -307,7 +307,7 @@ table.wt td,table.wt th{border:1px solid var(--line);padding:5px 7px;text-align:
 <script>
 "use strict";
 /* ============================================================
-   SPECTOST dungeon  バージョン 2
+   SPECTOST dungeon  バージョン 3
    ============================================================ */
 window.addEventListener("error", function(e){ var b=document.getElementById("errBox"); if(b){ b.style.display="block"; b.textContent="⚠ エラー: "+(e.message||e.type); } });
 function $(id){ return document.getElementById(id); }
@@ -1776,7 +1776,7 @@ function onFloorClear(){
   G.rewardFor={};
   G.players.forEach(function(p){ G.rewardFor[p.id]=genChoices(p); });
   if(NET.role==="host"){
-    NET.conns.forEach(function(c){ if(c.open){ var rp=G.players[c.pid]; if(rp) sendTo(c, {t:"choices", list:G.rewardFor[rp.id]}); } });
+    NET.conns.forEach(function(c){ if(c.alive){ var rp=G.players[c.pid]; if(rp) sendTo(c, {t:"choices", list:G.rewardFor[rp.id]}); } });
   }
   if(NET.role!=="guest" && !window.__TESTING) showReward(localPlayer());
   updateHUD();
@@ -2403,7 +2403,7 @@ function startFreshRun(mode){
   var players;
   if(NET.role==="host"){
     players=[newPlayer(0, NET.myName, PCOLORS[0])];
-    NET.conns.forEach(function(c, i){ if(c.open){ var p=newPlayer(c.pid, c.pname||("P"+(c.pid+1)), PCOLORS[c.pid%4]); p.remote=true; players.push(p); c.pidRef=p; } });
+    NET.conns.forEach(function(c, i){ if(c.alive){ var p=newPlayer(c.pid, c.pname||("P"+(c.pid+1)), PCOLORS[c.pid%4]); p.remote=true; players.push(p); c.pidRef=p; } });
     players.sort(function(a,b){ return a.id-b.id; });
   } else {
     players=[newPlayer(0, "勇者", PCOLORS[0])];
@@ -2503,7 +2503,7 @@ function openDex(){
 }
 
 /* ---------------- online (PeerJS host-authoritative) ---------------- */
-var NET={ role:"solo", peer:null, conns:[], hostConn:null, code:"", myPid:0, myName:"勇者", seq:0, lastSnap:0, snapAcc:0, ver:"2", started:false };
+var NET={ role:"solo", peer:null, conns:[], hostConn:null, code:"", myPid:0, myName:"勇者", seq:0, lastSnap:0, snapAcc:0, ver:"3", started:false };
 var PEER_PREFIX="spectost-dgn-v1-";
 var PEER_CFG={ config:{ iceServers:[ {urls:"stun:stun.l.google.com:19302"}, {urls:"stun:stun1.l.google.com:19302"}, {urls:"turn:openrelay.metered.ca:80", username:"openrelayproject", credential:"openrelayproject"}, {urls:"turn:openrelay.metered.ca:443", username:"openrelayproject", credential:"openrelayproject"} ] } };
 function netLog(msg){
@@ -2512,7 +2512,7 @@ function netLog(msg){
   el.textContent+="["+hh+"] "+msg+"\n"; el.scrollTop=el.scrollHeight;
 }
 function sendTo(conn, obj){ try{ obj.seq=++NET.seq; conn.send(obj); }catch(e){ netLog("送信失敗: "+e.message); } }
-function broadcast(obj){ NET.conns.forEach(function(c){ if(c.open) sendTo(c, obj); }); }
+function broadcast(obj){ NET.conns.forEach(function(c){ if(c.alive) sendTo(c, obj); }); }
 function sendToHost(obj){ if(NET.hostConn && NET.hostConn.open) sendTo(NET.hostConn, obj); }
 function genCode(){ var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; var s=""; for(var i=0;i<4;i++) s+=chars[Math.floor(Math.random()*chars.length)]; return s; }
 $("btnHost").addEventListener("click", function(){
@@ -2530,7 +2530,7 @@ $("btnHost").addEventListener("click", function(){
 function hostOnConn(conn){
   conn.on("open", function(){
     if(NET.conns.length>=3){ sendTo(conn, {t:"full"}); netLog("満員のため接続を拒否"); return; }
-    conn.pid=NET.conns.length+1; conn.pname="ゲスト"+conn.pid; conn.open=true;
+    conn.pid=NET.conns.length+1; conn.pname="ゲスト"+conn.pid; conn.alive=true;
     NET.conns.push(conn);
     netLog("接続: ゲスト"+conn.pid+"（バージョン確認中）");
     sendTo(conn, {t:"hello", ver:NET.ver, pid:conn.pid});
@@ -2538,7 +2538,7 @@ function hostOnConn(conn){
   });
   conn.on("data", function(d){ hostOnData(conn, d); });
   conn.on("close", function(){
-    conn.open=false; netLog("ゲスト"+conn.pid+" が切断");
+    conn.alive=false; netLog("ゲスト"+conn.pid+" が切断");
     if(G && conn.pidRef){ conn.pidRef.permaDead=true; conn.pidRef.dead=true; checkGameOver(); }
     refreshLobby();
   });
@@ -2565,16 +2565,16 @@ function enchOpAs(p, op){
   calcStats(p);
 }
 function refreshLobby(){
-  var n=1+NET.conns.filter(function(c){return c.open;}).length;
+  var n=1+NET.conns.filter(function(c){return c.alive;}).length;
   var h="参加者: "+n+" / 4<br/>・あなた（ホスト）<br/>";
-  NET.conns.forEach(function(c){ if(c.open) h+="・"+esc(c.pname)+"（P"+(c.pid+1)+"）<br/>"; });
+  NET.conns.forEach(function(c){ if(c.alive) h+="・"+esc(c.pname)+"（P"+(c.pid+1)+"）<br/>"; });
   $("peerList").innerHTML=h;
-  $("btnStartOnline").disabled = NET.conns.filter(function(c){return c.open;}).length<1;
+  $("btnStartOnline").disabled = NET.conns.filter(function(c){return c.alive;}).length<1;
 }
 $("btnStartOnline").addEventListener("click", function(){ NET.started=true; startFreshRun(selMode); });
 $("btnLeaveNet").addEventListener("click", function(){ leaveNet(); $("lobbyBox").classList.add("hidden"); });
 $("btnResend").addEventListener("click", function(){
-  if(NET.role==="host"){ broadcast({t:"hello2"}); if(G) broadcastState(true); NET.conns.forEach(function(c){ if(c.open) sendTo(c,{t:"hello", ver:NET.ver, pid:c.pid}); }); netLog("状態を手動再送しました"); }
+  if(NET.role==="host"){ broadcast({t:"hello2"}); if(G) broadcastState(true); NET.conns.forEach(function(c){ if(c.alive) sendTo(c,{t:"hello", ver:NET.ver, pid:c.pid}); }); netLog("状態を手動再送しました"); }
   else if(NET.role==="guest"){ sendToHost({t:"ping"}); netLog("ホストへ再送リクエスト（ping）"); }
 });
 function leaveNet(){
@@ -2657,7 +2657,7 @@ function broadcastState(force){
     boss:G.boss && !G.boss.dead? {hp:G.boss.hp, maxHp:G.boss.maxHp, name:G.boss.bossDef.n} : null
   };
   NET.conns.forEach(function(c){
-    if(!c.open) return;
+    if(!c.alive) return;
     sendTo(c, snap);
     var rp=c.pidRef; if(rp) sendTo(c, {t:"you", you:serializeYou(rp)});
   });
